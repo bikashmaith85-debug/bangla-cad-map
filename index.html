@@ -1,62 +1,595 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AMGO System v0.5 — CAD Upload & Export</title>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#123f6d"><title>AMGO System PDF to CAD v2.6</title>
 <style>
-:root{--bg:#eef3f8;--ink:#15283d;--blue:#124b83;--line:#cbd8e5;--green:#16734b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,"Noto Sans Bengali",sans-serif;color:var(--ink)}
-header{background:#103d6b;color:white;padding:16px 18px}header h1{font-size:21px;margin:0}header p{margin:5px 0 0;font-size:13px}
-main{max-width:900px;margin:18px auto;padding:0 12px}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #15395b0b}
-h2{font-size:17px;margin:0 0 12px}.muted{font-size:13px;color:#52677c;line-height:1.6}
-label{display:block;font-weight:650;margin:10px 0 6px}input[type=file]{width:100%;padding:10px;border:1px dashed #8aa4bc;border-radius:8px;background:#f8fbff}
-button,.download{display:inline-block;border:0;border-radius:8px;padding:11px 14px;margin:8px 5px 0 0;background:var(--blue);color:white;font-weight:700;text-decoration:none;cursor:pointer}
-button.secondary{background:#e2ebf4;color:#193a5b}.status{padding:10px;border-radius:8px;background:#eef6ff;margin-top:10px;font-size:13px;line-height:1.5}
-.warn{background:#fff7e6;border-left:4px solid #d28a00;padding:11px;border-radius:7px;font-size:13px;line-height:1.6}
-.good{background:#eaf8f0;border-left:4px solid var(--green);padding:11px;border-radius:7px;font-size:13px;line-height:1.6}
-#fileinfo{overflow-wrap:anywhere;font-size:13px;margin-top:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:650px){.grid{grid-template-columns:1fr}}
-</style></head><body>
-<header><h1>AMGO System</h1><p>Automatic Mouza Geo-Referencing &amp; Overlay System · Version 0.5 · CAD Upload &amp; Export</p></header>
-<main>
-<div class="card"><h2>১. মৌজা প্রজেক্টের ফাইল আপলোড</h2>
-<label>PDF / TIFF / TIF / JPG / PNG / WEBP / DXF ফাইল নির্বাচন করুন</label>
-<input id="source" type="file" accept=".pdf,.tif,.tiff,.jpg,.jpeg,.png,.webp,.dxf,application/pdf,image/*">
-<div id="fileinfo" class="muted">এখনও কোনো ফাইল নির্বাচন করা হয়নি।</div>
-<div class="status" id="status">ফাইল নির্বাচন করলে এখানে ফাইলের নাম ও ধরন দেখাবে।</div>
+:root{--navy:#123f6d;--blue:#1765a5;--bg:#edf3f8;--line:#cbd8e5;--ink:#183047;--muted:#5b7085;--green:#16734b;--orange:#a75a00}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,'Noto Sans Bengali',sans-serif}header{background:linear-gradient(120deg,#10375f,#1765a5);color:white;padding:13px 16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 9px #102e4a33}header h1{font-size:20px;margin:0}header p{margin:3px 0 0;font-size:12px;opacity:.9}main{max-width:1600px;margin:auto;padding:8px}.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:8px}.panel,.workspace{background:white;border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 2px 8px #15395b0b}.panel h2{font-size:15px;margin:2px 0 10px}.section{border-bottom:1px solid #e5edf4;padding:0 0 12px;margin:0 0 12px}.section:last-child{border:0;margin:0;padding:0}label{display:block;font-weight:650;margin:8px 0 5px}input,select{width:100%;padding:9px;border:1px solid #bdcddd;border-radius:7px;background:#fff;color:var(--ink);font:inherit}input[type=file]{font-size:12px;padding:8px}.row{display:flex;gap:7px}.row>*{min-width:0;flex:1}button,.download{border:0;border-radius:8px;padding:9px 11px;margin:5px 4px 0 0;background:var(--blue);color:white;font-weight:700;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}button.secondary{background:#e5edf5;color:#1d4263}button.green{background:var(--green)}button.orange{background:#a75a00}button:disabled{opacity:.45;cursor:not-allowed}.tools{display:flex;flex-wrap:wrap;gap:5px}.tools button{margin:0;padding:8px 10px;font-size:12px}.tools button.active{background:#0d7a51;outline:2px solid #a8ddc4}.workspace{padding:8px;min-width:0}.canvasbar{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:2px 2px 8px}.canvaswrap{height:min(78vh,1000px);min-height:440px;background:#e8eef4;border:1px solid #c7d5e2;border-radius:9px;overflow:hidden;position:relative;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}.status{background:#edf6ff;border-left:4px solid #3980bb;border-radius:6px;padding:9px;margin-top:9px;font-size:12px;line-height:1.55}.good{background:#eaf8f0;border-left-color:#1d9b60}.warn{background:#fff6e7;border-left-color:#d28a00}.small{font-size:11px;color:var(--muted);line-height:1.5}.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.stat{background:#f4f8fb;padding:8px;border-radius:7px}.stat b{display:block;font-size:12px}.stat span{font-size:11px;color:var(--muted)}.hide{display:none!important}#fileMeta{overflow-wrap:anywhere}.pill{display:inline-block;background:#e7f0f8;border-radius:20px;padding:3px 8px;font-size:11px;color:#234e73}.entitylist{max-height:140px;overflow:auto;font-size:12px}.entitylist div{padding:5px;border-bottom:1px solid #edf1f5}.modal{position:fixed;inset:0;background:#061b2dcc;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}.dialog{background:white;border-radius:12px;padding:16px;width:min(440px,100%);max-height:90vh;overflow:auto}.dialog h3{margin:0 0 8px}.foot{font-size:11px;color:#61768a;text-align:center;padding:12px}@media(max-width:760px){main{padding:5px}.layout{grid-template-columns:1fr}.canvaswrap{height:70vh;min-height:420px}.panel{order:2;padding:9px}.workspace{order:1;padding:5px}header h1{font-size:18px}}
+.workspace.full{position:fixed;inset:0;z-index:50;border-radius:0;display:flex;flex-direction:column;overflow:hidden}.workspace.full .canvaswrap{flex:1;height:auto;min-height:0}.workspace.full .small{display:none}.workspace.full .status{margin-top:4px;padding:5px}.box{position:fixed;inset:0;background:#0008;z-index:80;overflow:auto;padding:12px}.box[hidden]{display:none}.card{background:#fff;border-radius:12px;padding:14px;max-width:600px;margin:auto}.frow{display:flex;gap:6px;align-items:center;border-bottom:1px solid #dde}.frow button:first-child{flex:1;text-align:left;background:#eef4fa;color:#123f6d}</style></head><body>
+<header><h1>AMGO System — Pro</h1><p>Automatic Mouza Geo-Referencing & Overlay System · Version 3.8 Excel-to-Drawing + PDF-to-CAD</p></header>
+<main><div class="layout"><aside class="panel">
+<div class="section"><h2>১. ম্যাপ / CAD ফাইল</h2><label>PDF / JPG / PNG / TIFF / WEBP / DXF নির্বাচন</label><input id="source" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.tif,.tiff,.dxf,image/tiff,application/pdf,image/*"><div id="fileMeta" class="small">কোনো ফাইল নির্বাচন করা হয়নি।</div>
+<div class="row" style="margin-top:7px">
+  <div><label>PDF Page নম্বর</label><input id="pdfPageNo" type="number" min="1" value="1"></div>
+  <div style="display:flex;align-items:end"><button id="pdfToCad" class="green" disabled>📄 PDF → CAD তৈরি</button></div>
 </div>
-<div class="card"><h2>২. CAD ফাইল ডাউনলোড / Export</h2>
-<div class="grid">
-<div><b>আগে থেকে তৈরি DXF ফাইল</b><p class="muted">আপনার দেওয়া লাওয়া ২২৬ মৌজার PDF থেকে তৈরি এবং একই জায়গায় বসে থাকা হুবহু ডবল LINE বাদ দেওয়া পরীক্ষামূলক CAD ফাইল।</p>
-<a class="download" href="Lawa_Mouza_226_Cleaned_CAD.dxf" download>পরিষ্কার DXF ডাউনলোড</a></div>
-<div><b>নিজের DXF ফাইল</b><p class="muted">আপনি যদি অন্য কোনো CAD সফটওয়্যারে PDF রূপান্তর করে DXF তৈরি করেন, সেটি এখানে নির্বাচন করে সফটওয়্যার থেকে ডাউনলোড করতে পারবেন।</p>
-<input id="dxfInput" type="file" accept=".dxf,application/dxf,application/octet-stream">
-<button id="downloadDxf" disabled>নির্বাচিত DXF ডাউনলোড</button></div>
-</div>
-<div class="good" style="margin-top:14px">ডবল লাইন সরানোর সময় একই স্থান ও একই দৈর্ঘ্যের পুনরাবৃত্ত LINE বাদ দেওয়া হয়েছে। আলাদা অবস্থানের কাছাকাছি/সমান্তরাল সীমানা মুছে ফেলা হয়নি।</div>
-</div>
-<div class="card"><h2>৩. PDF থেকে CAD রূপান্তরের বর্তমান অবস্থা</h2>
-<div class="warn"><b>গুরুত্বপূর্ণ:</b> এই v0.5 সংস্করণে PDF/TIFF/ছবি আপলোড ও ফাইল নির্বাচন করা যায়; কিন্তু যেকোনো নতুন PDF-কে স্বয়ংক্রিয়ভাবে DXF-এ রূপান্তরের পূর্ণ ইঞ্জিন এখনও যুক্ত হয়নি। তাই PDF নির্বাচন করলেই CAD তৈরি হয়েছে—এমন ভুল বার্তা দেওয়া হবে না। আপলোড করা PDF-টি মূল ফাইল হিসেবে সংরক্ষণ/ডাউনলোড করা যাবে। পরবর্তী উন্নয়নে PDF-এর vector path ও text থেকে DXF তৈরি করার conversion engine যুক্ত করতে হবে।</div>
-<button class="secondary" id="downloadOriginal" disabled>আপলোড করা মূল ফাইল ডাউনলোড</button>
-</div>
-<div class="card"><h2>৪. CAD ফাইলে কী আছে</h2>
-<ul class="muted"><li>Editable LINE ও LWPOLYLINE entity</li><li>আলাদা text label entity</li><li>PDF point অনুযায়ী স্থানাঙ্ক; বাস্তব জমির স্কেল/CRS নয়</li><li>প্রতিটি দাগ আলাদা closed polyline হিসেবে যাচাই করা হয়নি</li></ul>
-</div>
-</main>
+<div><select id="convMode" aria-label="রূপান্তর পদ্ধতি"><option value="auto">অটো</option><option value="vector">ভেক্টর PDF</option><option value="scan">স্ক্যান করা ম্যাপ</option></select><label style="display:block;margin-top:8px">ম্যাপের স্কেল <select id="mapScale"><option value="12.992126">16 ইঞ্চি = 1 মাইল (ফুটে)</option><option value="3.96">16 ইঞ্চি = 1 মাইল (মিটারে)</option><option value="1">কাগজের মাপ (mm)</option></select></label><button id="distCal" type="button">জানা দূরত্ব দিয়ে স্কেল মেলান (CP1–CP2)</button><button id="quickDxf" class="green" style="font-size:1.1em;width:100%;margin-top:8px">⬇ CAD (DXF) ডাউনলোড · v3.6</button></div>
+<div class="small">PDF লোড করার পর পৃষ্ঠা নির্বাচন করে PDF → CAD তৈরি চাপুন। Vector line/path থাকলে DXF geometry তৈরি হবে।</div>
+<div id="convertInfo" class="status warn">এখনও PDF conversion করা হয়নি।</div><div class="row"><button id="downloadOriginal" class="secondary" disabled>মূল ফাইল ডাউনলোড</button><button id="clearMap" class="secondary">ম্যাপ সরান</button></div><p class="small">TIFF ফাইল মূল ফাইল হিসেবে রাখা যাবে; ব্রাউজারে TIFF preview সমর্থিত নাও হতে পারে। PDF দেখতে ইন্টারনেট সংযোগে PDF renderer লোড হতে পারে।</p></div>
+<div class="section"><h2>২. Drawing Tools</h2><div class="tools" id="tools"><button data-tool="select" class="active">🖐 নির্বাচন / সরান</button><button data-tool="point">📍 পয়েন্ট</button><button data-tool="line">／ লাইন</button><button data-tool="polyline">〰 পলিলাইন</button></div><div class="row"><button id="finishLine" class="green">লাইন শেষ</button><button id="undo" class="secondary">Undo</button></div><div class="row"><button id="deleteSelected" class="orange">Selected মুছুন</button><button id="clearDrawing" class="secondary">সব Drawing মুছুন</button></div><div class="small">LINE: পরপর দুটি টাচ। POLYLINE: একাধিক টাচ, শেষে “লাইন শেষ”। Select-এ লেখা/লাগান নম্বর বা ভাগের লাইন টাচ করে ড্র্যাগে সরান; খালি জায়গায় ড্র্যাগ করলে ম্যাপ সরবে।</div></div>
+<div class="section"><h2>৩. Geo-Referencing (২ পয়েন্ট)</h2><p class="small">ম্যাপের পরিচিত দুই স্থানে Control Point বসিয়ে তাদের Easting/Northing লিখুন। এটি 2-point similarity transform।</p><button id="cp1" class="secondary">Control Point 1 বসান</button><div class="row"><div><label>CP1 Easting</label><input id="e1" type="number" step="any" placeholder="E1"></div><div><label>CP1 Northing</label><input id="n1" type="number" step="any" placeholder="N1"></div></div><button id="cp2" class="secondary">Control Point 2 বসান</button><div class="row"><div><label>CP2 Easting</label><input id="e2" type="number" step="any" placeholder="E2"></div><div><label>CP2 Northing</label><input id="n2" type="number" step="any" placeholder="N2"></div></div><button id="calibrate" class="green">Geo-Reference Apply</button><button id="resetCal" class="secondary">Reset</button><div id="calStatus" class="small">এখনও Geo-Referencing করা হয়নি।</div></div>
+<div class="section"><h2>৪. Export / Project</h2><button id="exportDxf" class="green">⬇ CAD / DXF Download</button><button id="exportCsv" class="secondary">📊 Coordinate CSV</button><div class="row"><button id="saveProject" class="secondary">💾 Project Save</button><button id="loadProject" class="secondary">📂 Project Open</button><input id="projectFile" class="hide" type="file" accept=".json,application/json"></div><p class="small">PDF থেকে পাওয়া Vector path এবং আপনার Drawing DXF-এ Export হবে। Geo-reference না থাকলে PDF page pixel coordinate-এ export হবে; Control Point দিয়ে বাস্তব মাপ নির্ধারণ করুন।</p></div>
+<div class="section"><h2>৫. Excel থেকে ছবি / Drawing</h2>
+<label>Excel / CSV ফাইল নির্বাচন</label><input id="excelFile" type="file" accept=".xlsx,.xls,.xlsm,.csv">
+<div id="excelInfo" class="small">Excel-এর পয়েন্ট/দাগের তথ্য থেকে ম্যাপের মতো Drawing তৈরি করুন।</div>
+<div id="excelOptions" class="hide">
+<label>Sheet নির্বাচন</label><select id="excelSheet"></select>
+<div class="row"><div><label>X / Easting কলাম</label><select id="excelX"></select></div><div><label>Y / Northing কলাম</label><select id="excelY"></select></div></div>
+<label>Point No. / Dag No. / নামের কলাম (ঐচ্ছিক)</label><select id="excelLabel"></select>
+<label>পয়েন্টের ক্রম (ঐচ্ছিক)</label><select id="excelOrder"></select>
+<label style="display:flex;align-items:center;gap:6px"><input id="excelClose" type="checkbox" checked style="width:18px">শেষ পয়েন্টকে প্রথম পয়েন্টের সঙ্গে যুক্ত করুন</label>
+<button id="excelCreate" class="green">🗺️ Excel থেকে Drawing তৈরি</button>
+<button id="excelPng" class="secondary" disabled>🖼️ ছবি (PNG) ডাউনলোড</button>
+</div></div>
+<div class="section"><h2>৬. Drawing তথ্য</h2><div class="statgrid"><div class="stat"><b id="entityCount">0</b><span>Drawing Entity</span></div><div class="stat"><b id="scaleInfo">Local</b><span>Coordinate Mode</span></div></div><div class="entitylist" id="entityList">এখনও কোনো Drawing নেই।</div></div>
+</aside><section class="workspace"><div class="canvasbar"><div><b>🗺️ Map / CAD Workspace</b> <span class="pill" id="toolLabel">Select / Pan</span></div><div class="tools"><button id="zoomIn" class="secondary">＋ Zoom</button><button id="zoomOut" class="secondary">－ Zoom</button><button id="fit" class="secondary">🧭 Fit Map</button><button id="undoTop" class="orange">↶ Undo (0)</button><button id="cutPick" class="secondary">✂ আলাদা করুন</button><button id="delPick" style="background:#b3261e">🗑 মুছুন</button><button id="areaTool" style="background:#6b3fa0">▦ দাগের ক্ষেত্রফল</button><button id="saveBtn" class="green">💾 সেভ</button><button id="listBtn">📁 আমার ফাইল</button><button id="shareBtn" style="background:#6b3fa0">⅓ শেয়ার ভাগ</button><button id="nameBtn" style="background:#6b3fa0">✍ ভাগের নাম</button><button id="rotR" class="secondary">⟳ 90°</button><button id="rot180" class="secondary">180°</button><button id="rotL" class="secondary">⟲ 90° (270°)</button><label style="margin:0">স্ক্রিনে <select id="viewLang" style="width:auto"><option value="">যেমন লিখেছি</option><option value="bn">বাংলা সংখ্যা</option><option value="en">ইংরেজি</option></select></label><label style="margin:0">CAD ফাইলে <select id="dxfLang" style="width:auto"><option value="en">ইংরেজি</option><option value="bn">বাংলা</option></select></label><button id="numTool" class="green">🔢 নম্বর লিখুন</button><button id="drawTool" style="background:#b000b0">✏ লাইন টানুন</button><span id="drawBar" hidden><button id="penDone" class="green">✔ লাইন শেষ</button> <button id="penClose" class="orange">⬠ ঘিরে ক্ষেত্রফল</button></span><label style="margin:0;display:flex;align-items:center;gap:4px"><input type="checkbox" id="showDist" checked style="width:20px;height:20px">মাপ দেখাও</label><label style="margin:0">লেখার রং <select id="textColor" style="width:auto"><option value="">রং বাছুন</option><option value="#d00000">লাল</option><option value="#e07000">কমলা</option><option value="#008a2e">সবুজ</option><option value="#075fd0">নীল</option><option value="#b000b0">বেগুনি</option><option value="#000000">কালো</option></select></label><button id="scaleBtn" style="background:#b3261e">📐 স্কেল ঠিক করুন</button><button id="copyTool" style="background:#00695c">⭕ এলাকা কপি</button><span id="copyBar" hidden><button id="doCopy" class="green">📋 কপি</button> <button id="doPaste" class="orange">📥 পেস্ট</button></span><label style="margin:0;display:flex;align-items:center;gap:4px">📏 একক <select id="lengthUnit" style="width:auto;min-width:112px"><option value="auto">অটো</option><option value="inch">ইঞ্চি (in)</option><option value="cm">সেন্টিমিটার (cm)</option><option value="link">লিংক (link)</option><option value="ft">ফুট (ft)</option><option value="m">মিটার (m)</option></select></label><button id="fullBtn">⛶ ফুল স্ক্রিন</button><button id="joinTool" class="green">📏 সিলেক্ট / মাপ / জোড়ো</button><button id="textDown" class="secondary">লেখা －</button><button id="textUp" class="secondary">লেখা ＋</button><button id="autoJoin" class="orange">অটো জোড়া</button><select id="gapSize" style="width:auto" aria-label="ফাঁকের মাপ"><option value="0.8">ছোট ফাঁক</option><option value="1.5" selected>মাঝারি ফাঁক</option><option value="3">বড় ফাঁক</option><option value="6">খুব বড় ফাঁক</option></select><label style="margin:0;display:flex;align-items:center;gap:5px"><input type="checkbox" id="showMap" checked style="width:20px;height:20px">পিছনের ম্যাপ</label></div></div><div class="canvaswrap"><canvas id="mapCanvas" width="1200" height="800"></canvas></div><div class="status" id="status">প্রথমে একটি ম্যাপ বা DXF ফাইল নির্বাচন করুন। Canvas-এ টাচ/ড্র্যাগ করে কাজ করুন।</div><div class="small">স্ক্রিনে দেখানো পিক্সেল অবস্থান থেকে CAD coordinate তৈরি হবে। বাস্তব জমির নির্ভুলতা Control Point-এর মান ও মূল ম্যাপের নির্ভুলতার উপর নির্ভরশীল।</div></section></div><div class="foot">AMGO System v3.8 Excel-to-Drawing · Display & Units Update · Android / Tablet compatible · Local browser processing<br>Vector PDF হলে editable path export হবে। Scanned PDF-এর জন্য Raster Tracing এবং বাস্তব জমির স্কেলের জন্য Control Point জরুরি।</div></main>
+<div id="calModal" class="modal hide"><div class="dialog"><h3>Control Point নির্বাচন</h3><p id="modalText">ম্যাপের উপর একটি পরিচিত পয়েন্টে টাচ করুন।</p><button id="cancelCP" class="secondary">বাতিল</button></div></div>
+<div id="shareBox" class="box" hidden><div class="card"><b>দাগ শেয়ার অনুযায়ী ভাগ</b><label>শেয়ার (কমা দিয়ে)</label><input id="shares" value="1,1,1" placeholder="1,1,2 বা 1/2,1/4,1/4"><label>ভাগের লাইন কোন দিকে</label><select id="shareDir"><option value="v">খাড়া (বাঁ থেকে ডানে ভাগ)</option><option value="h">আড়াআড়ি (উপর থেকে নিচে ভাগ)</option><option value="s">শেষ সিলেক্ট করা বাহুর সমান্তরাল</option></select><label style="display:flex;gap:6px"><input type="checkbox" id="shareRev" style="width:auto">উল্টো দিক থেকে শুরু</label><button id="doShare" class="green">ভাগ করুন</button><button class="secondary shut">বন্ধ</button></div></div>
+<div id="nameBox" class="box" hidden><div class="card"><b>ভাগের নাম লিখুন</b><div id="nameList"></div><button id="doNames" class="green">নাম বসান</button><button class="secondary shut">বন্ধ</button></div></div>
+<div id="scaleBox" class="box" hidden><div class="card"><b>স্কেল ঠিক করুন (16 ইঞ্চি = 1 মাইল)</b><label>যে কোনো একটি উপায় বাছুন</label><select id="scaleWay"><option value="paper">ছবিতে কাগজের যতটা চওড়া অংশ আছে (ইঞ্চি)</option><option value="dpi">স্ক্যান করার DPI</option><option value="line">শেষ টানা বেগুনি লাইনের আসল দৈর্ঘ্য (ফুট)</option></select><label>মাপ লিখুন</label><input id="scaleVal" type="number" inputmode="decimal"><button id="doScale" class="green">স্কেল বসান</button><button class="secondary shut">বন্ধ</button></div></div>
+<div id="saveBox" class="box" hidden><div class="card"><b>ফাইল সেভ করুন</b><label>প্রজেক্টের নাম</label><input id="pName"><label>ফাইলের নাম / নম্বর</label><input id="fName"><button id="doSave" class="green">সেভ করুন</button><button class="secondary shut">বন্ধ</button></div></div>
+<div id="listBox" class="box" hidden><div class="card"><b>আমার সেভ করা ফাইল (<span id="fCount">0</span>)</b> <button class="secondary shut">বন্ধ</button><input id="fSearch" placeholder="প্রজেক্ট বা ফাইল নম্বর খুঁজুন" style="margin-top:8px"><button id="backup">⬇ সব ব্যাকআপ</button><label class="download">⬆ ব্যাকআপ ফেরান<input id="restore" type="file" hidden></label><div id="fList"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
-let original=null, dxf=null;
-const source=document.getElementById('source'), info=document.getElementById('fileinfo'), status=document.getElementById('status');
-source.addEventListener('change',()=>{
- original=source.files[0]||null;
- if(!original){info.textContent='কোনো ফাইল নির্বাচন করা হয়নি।';status.textContent='';document.getElementById('downloadOriginal').disabled=true;return;}
- info.textContent='নির্বাচিত ফাইল: '+original.name+' · '+(original.size/1024/1024).toFixed(2)+' MB';
- const ext=(original.name.split('.').pop()||'').toLowerCase();
- status.textContent=['dxf'].includes(ext)?'DXF ফাইল নির্বাচন করা হয়েছে। CAD Export অংশে এটি আলাদা করে নির্বাচন করে ডাউনলোড করতে পারবেন.':'ফাইল আপলোড/নির্বাচন হয়েছে। এটি মূল ফাইল; এই সংস্করণে স্বয়ংক্রিয় PDF-to-DXF conversion এখনও চালু নয়।';
- document.getElementById('downloadOriginal').disabled=false;
-});
-document.getElementById('downloadOriginal').addEventListener('click',()=>{
- if(!original)return;const a=document.createElement('a');a.href=URL.createObjectURL(original);a.download=original.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-});
-document.getElementById('dxfInput').addEventListener('change',e=>{dxf=e.target.files[0]||null;document.getElementById('downloadDxf').disabled=!dxf;});
-document.getElementById('downloadDxf').addEventListener('click',()=>{
- if(!dxf)return;const a=document.createElement('a');a.href=URL.createObjectURL(dxf);a.download=dxf.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-});
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('mapCanvas'),ctx=canvas.getContext('2d');let known=0,unit=1,original=null,mapImage=null,mapKind='',pdfDoc=null,entities=[],selected=-1,tool='select',pending=[],view={scale:1,x:0,y:0},cpPixels=[null,null],cal=null,cpWaiting=-1,drag=null,history=[];
+function say(t,kind=''){ $('status').textContent=t;$('status').className='status '+kind; }
+function fit(){if(mapImage){const s=Math.min(canvas.width/mapImage.width,canvas.height/mapImage.height)*.94;view.scale=s;view.x=(canvas.width-mapImage.width*s)/2;view.y=(canvas.height-mapImage.height*s)/2;}else{view={scale:1,x:canvas.width/2,y:canvas.height/2};}draw();}
+function snapshot(){history.push(JSON.stringify(entities));if(history.length>10)history.shift();}
+function imagePoint(x,y){return {x:(x-view.x)/view.scale,y:(y-view.y)/view.scale};}
+function screenPoint(p){return {x:p.x*view.scale+view.x,y:p.y*view.scale+view.y};}
+function toWorld(p){const H=mapImage?mapImage.height:0;if(!cal){const k=known||(unit<1?unit*+$('mapScale').value:unit);return {x:p.x*k,y:(H-p.y)*k};}const dx=p.x-cpPixels[0].x,dy=p.y-cpPixels[0].y;return {x:cal.E1+dx*cal.a+dy*cal.b,y:cal.N1+dx*cal.b-dy*cal.a};}
+function draw(){$('undoTop').textContent=`↶ Undo (${history.length})`;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#e8eef4';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.scale,view.scale);if(mapImage&&$('showMap').checked)ctx.drawImage(mapImage,0,0);ctx.lineWidth=2/view.scale;entities.forEach((e,i)=>{ctx.strokeStyle=i===selected?'#e0522f':'#075fa7';ctx.fillStyle=i===selected?'#e0522f':'#075fa7';if(e.type==='TEXT'){const a=e.pts[0],b=e.pts[1]||{x:a.x+1,y:a.y},ang=Math.atan2(b.y-a.y,b.x-a.x);ctx.save();ctx.translate(a.x,a.y);ctx.rotate(ang);ctx.font=`${e.h}px sans-serif`;ctx.textBaseline='alphabetic';if(e.color)ctx.fillStyle=e.color;ctx.fillText(showText(e.text),0,0);if(e===chosen){ctx.strokeStyle='#e00';ctx.lineWidth=2/view.scale;ctx.strokeRect(-2,-e.h-2,(e.w||e.h*.55*e.text.length)+4,e.h+6);}ctx.restore();}else if(e.type==='POINT'){ctx.beginPath();ctx.arc(e.pts[0].x,e.pts[0].y,4/view.scale,0,Math.PI*2);ctx.fill();}else{ctx.beginPath();e.pts.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));if(e.closed)ctx.closePath();ctx.stroke();}});if(area&&area.stamp!==stamp())area=null;if(area){ctx.drawImage(area.layer,area.ox,area.oy,area.layer.width/area.k,area.layer.height/area.k);const k=grip()/8,L=areaText(area.px);ctx.font=`bold ${14*k}px sans-serif`;const w=Math.max(...L.map(t=>ctx.measureText(t).width));ctx.fillStyle='#fff';ctx.fillRect(area.at.x-w/2-4*k,area.at.y-16*k,w+8*k,L.length*17*k+4*k);ctx.fillStyle='#4a2080';L.forEach((t,i)=>ctx.fillText(t,area.at.x-w/2,area.at.y+i*17*k));}if(pick){const r=grip(),k=r/8;ctx.strokeStyle='#e00';ctx.lineWidth=4*k;ctx.beginPath();pick.pts.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.lineWidth=2*k;for(const q of [pick.a,pick.m,pick.b]){ctx.fillStyle=q===pick.from?'#ffd400':'#fff';ctx.beginPath();ctx.arc(q.x,q.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();}const t=lengthText(pick.pts);ctx.font=`bold ${15*k}px sans-serif`;const w=ctx.measureText(t).width;ctx.fillStyle='#fff';ctx.fillRect(pick.m.x-w/2-4*k,pick.m.y-32*k,w+8*k,20*k);ctx.fillStyle='#c00';ctx.fillText(t,pick.m.x-w/2,pick.m.y-17*k);ctx.lineWidth=2/view.scale;}if(shareState){ctx.save();ctx.fillStyle='#ffbf00';ctx.strokeStyle='#7a4b00';ctx.lineWidth=2/view.scale;for(const g of shareState.groups){const ends=g.indices.flatMap(i=>{const e=entities[i];return e&&e.pts?[e.pts[0],e.pts[e.pts.length-1]]:[];});for(const q of ends){ctx.beginPath();ctx.arc(q.x,q.y,6/view.scale,0,Math.PI*2);ctx.fill();ctx.stroke();}}ctx.restore();}drawMeasures(ctx);drawCopy(ctx);pending.forEach((p,i)=>{ctx.fillStyle='#15965c';ctx.beginPath();ctx.arc(p.x,p.y,4/view.scale,0,Math.PI*2);ctx.fill();if(i) {ctx.strokeStyle='#15965c';ctx.beginPath();ctx.moveTo(pending[i-1].x,pending[i-1].y);ctx.lineTo(p.x,p.y);ctx.stroke();}});cpPixels.forEach((p,i)=>{if(p){ctx.fillStyle='#c32929';ctx.strokeStyle='white';ctx.lineWidth=2/view.scale;ctx.beginPath();ctx.arc(p.x,p.y,8/view.scale,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font=`bold ${10/view.scale}px sans-serif`;ctx.fillText('CP'+(i+1),p.x+9/view.scale,p.y-8/view.scale);}});ctx.restore();updateInfo();}
+function updateInfo(){$('entityCount').textContent=entities.length;$('scaleInfo').textContent=cal?'Geo-Referenced':'Local';$('entityList').innerHTML=entities.length?entities.slice(0,200).map((e,i)=>`<div>${i+1}. ${e.type} · ${e.pts.length} point${i===selected?' · Selected':''}</div>`).join(''):'এখনও কোনো Drawing নেই।';}
+function setTool(t){tool=t;document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));$('toolLabel').textContent=t.toUpperCase();pending=[];draw();}
+document.querySelectorAll('#tools button').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+function pos(ev){const r=canvas.getBoundingClientRect();return {x:(ev.clientX-r.left)*canvas.width/r.width,y:(ev.clientY-r.top)*canvas.height/r.height};}
+/*JOIN-START*/
+let joinMode=false,pick=null,areaMode=false,area=null,shareState=null,entityDrag=null;
+const stamp=()=>history.length+':'+entities.length;
+function floodPlot(p,k,ox,oy,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.lineWidth=1.5;g.lineCap='round';g.beginPath();for(const [a,b] of segsOf(entities.filter(e=>!e.glyph))){g.moveTo((a.x-ox)*k,(a.y-oy)*k);g.lineTo((b.x-ox)*k,(b.y-oy)*k);}g.stroke();
+  const d=g.getImageData(0,0,w,h).data,sx=Math.round((p.x-ox)*k),sy=Math.round((p.y-oy)*k),wall=i=>d[i*4+3]>60;
+  if(sx<0||sy<0||sx>=w||sy>=h||wall(sy*w+sx))return {hit:true};
+  const seen=new Uint8Array(w*h),q=[sy*w+sx];seen[q[0]]=1;let edge=0,x0=w,y0=h,x1=0,y1=0;
+  for(let t=0;t<q.length;t++){const i=q[t],x=i%w,y=(i-x)/w;if(!x||!y||x===w-1||y===h-1)return {open:true};x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);for(const j of [i-1,i+1,i-w,i+w]){if(seen[j])continue;seen[j]=1;if(wall(j))edge++;else q.push(j);}}
+  const out=g.createImageData(w,h);for(const i of q){out.data[i*4]=255;out.data[i*4+1]=170;out.data[i*4+3]=110;}g.clearRect(0,0,w,h);g.putImageData(out,0,0);
+  return {layer:c,q,k,ox,oy,w,px:(q.length+edge)/(k*k),box:[ox+x0/k,oy+y0/k,ox+x1/k,oy+y1/k]};}
+function areaTap(p){area=null;const W=mapImage?mapImage.width:0,H=mapImage?mapImage.height:0;if(!W){say('আগে PDF বা ছবি লোড করুন।','warn');return;}
+  const k=Math.min(1,3200/Math.max(W,H));let r=floodPlot(p,k,0,0,Math.ceil(W*k),Math.ceil(H*k));
+  if(r.hit){say('দাগের ভেতরের ফাঁকা জায়গায় ট্যাপ করুন।','warn');return;}
+  if(r.open){say('এই দাগের সীমানা বন্ধ নয়। ফাঁকটা আগে জুড়ে নিন।','warn');return;}
+  const [x0,y0,x1,y1]=r.box,m=6/k,k2=1400/(Math.max(x1-x0,y1-y0)+2*m);
+  if(k2>k){const fine=floodPlot(p,k2,x0-m,y0-m,Math.ceil((x1-x0+2*m)*k2),Math.ceil((y1-y0+2*m)*k2));if(fine.layer)r=fine;}
+  area={...r,at:p,stamp:stamp()};say('ক্ষেত্রফল: '+areaText(area.px).join(' · '),'good');}
+/*SHARE-START*/
+function parseShares(text){return text.replace(/[০-৯]/g,d=>d.charCodeAt(0)-0x09E6).split(/[,;:+\s]+/).filter(Boolean).map(t=>{const [a,b]=t.split('/');return b===undefined?+a:a/b;});}
+function splitPlot(r,shares,n){const d={x:-n.y,y:n.x},N=r.q.length,P=r.q.map(i=>{const x=i%r.w,y=(i-x)/r.w;return {x:r.ox+x/r.k,y:r.oy+y/r.k};}),v=Float64Array.from(P,p=>p.x*n.x+p.y*n.y).sort();
+  const total=shares.reduce((a,b)=>a+b,0),cuts=[];let sum=0;for(let i=0;i<shares.length-1;i++){sum+=shares[i];cuts.push(v[Math.min(N-1,Math.floor(sum/total*N))]);}
+  const lines=[];cuts.forEach((c,cutIndex)=>{const t=P.filter(p=>Math.abs(p.x*n.x+p.y*n.y-c)<=1.25/r.k).map(p=>p.x*d.x+p.y*d.y).sort((a,b)=>a-b);const at=u=>({x:n.x*c+d.x*u,y:n.y*c+d.y*u});let s=0;
+    for(let i=1;i<=t.length;i++)if(i===t.length||t[i]-t[i-1]>3/r.k){if(i>s&&t[i-1]-t[s]>.75/r.k)lines.push({type:'LINE',shareCut:cutIndex,pts:[at(t[s]-1.5/r.k),at(t[i-1]+1.5/r.k)]});s=i;}});
+  const spots=shares.map((_,j)=>{const lo=j?cuts[j-1]:-Infinity,hi=j<cuts.length?cuts[j]:Infinity,m=P.filter(p=>{const u=p.x*n.x+p.y*n.y;return u>=lo&&u<hi;});const cx=m.reduce((a,p)=>a+p.x,0)/m.length,cy=m.reduce((a,p)=>a+p.y,0)/m.length;return m.reduce((a,p)=>Math.hypot(p.x-cx,p.y-cy)<Math.hypot(a.x-cx,a.y-cy)?p:a,m[0]);});
+  return {lines,spots,fractions:shares.map(x=>x/total)};}
+/*SHARE-END*/
+function areaText(px){const a=toWorld({x:0,y:0}),b=toWorld({x:100,y:0}),m=Math.hypot(b.x-a.x,b.y-a.y)/100,v=$('mapScale').value;let ft;
+  if(cal||(!known&&unit<1&&v==='3.96'))ft=px*m*m*10.7639;else if(known||(unit<1&&v==='12.992126'))ft=px*m*m;else return ['স্কেল নেই: 📐 চাপুন'];
+  return [ft.toFixed(0)+' বর্গফুট',(ft*0.09290304).toFixed(1)+' বর্গমিটার',(ft/435.6).toFixed(2)+' শতক (ডেসিমল)',(ft/43560).toFixed(4)+' একর',(ft/720).toFixed(2)+' কাঠা'];}
+const grip=()=>8*canvas.width/canvas.getBoundingClientRect().width/view.scale;
+function chain(seg){const [a,b]=seg;return {pts:[a,b],a,b,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},from:null};}
+/*CUT-START*/
+function detach(){const [a,b]=pick.pts;let found=null;entities=entities.flatMap(e=>e.type==='TEXT'||e.type==='POINT'?[e]:segsOf([e]).map(([u,v])=>{const l={type:'LINE',pts:[{...u},{...v}]};if(!found&&u===a&&v===b)found=l;return l;}));return found;}
+function cutAt(p){const l=detach();if(!l)return false;const [a,b]=l.pts,q=onSeg(p,[a,b]);if(dist(q,a)<.5||dist(q,b)<.5)return false;entities.splice(entities.indexOf(l),1,{type:'LINE',pts:[a,q]},{type:'LINE',pts:[{...q},b]});return true;}
+/*CUT-END*/
+let cutting=false,lastSide=null;
+function lengthText(pts){
+  const w=pts.map(toWorld),L=w.slice(1).reduce((t,p,i)=>t+Math.hypot(p.x-w[i].x,p.y-w[i].y),0),v=$('mapScale').value;
+  let metres,feet,raw='';
+  if(cal || (!known && unit<1 && v==='3.96')) metres=L;
+  else if(known || (unit<1 && v==='12.992126')) feet=L;
+  else { raw=L.toFixed(1)+(unit<1?' mm':' px'); }
+  if(raw)return raw;
+  if(feet===undefined)feet=metres/0.3048;
+  if(metres===undefined)metres=feet*0.3048;
+  const choice=$('lengthUnit')?.value||'auto';
+  if(choice==='inch')return (feet*12).toFixed(2)+' ইঞ্চি';
+  if(choice==='cm')return (metres*100).toFixed(2)+' সেমি';
+  if(choice==='link')return (feet/0.66).toFixed(2)+' লিংক';
+  if(choice==='ft')return feet.toFixed(2)+' ফুট';
+  if(choice==='m')return metres.toFixed(2)+' মি';
+  if(cal || (!known && unit<1 && v==='3.96'))return metres.toFixed(2)+' মি';
+  return feet.toFixed(1)+' ফুট';
+}
+const measure=pts=>'দৈর্ঘ্য: '+lengthText(pts)+'।';
+const segsOf=list=>{const r=[];for(const e of list){if(e.type==='TEXT'||e.type==='POINT')continue;const p=e.closed?e.pts.concat([e.pts[0]]):e.pts;for(let i=1;i<p.length;i++)r.push([p[i-1],p[i]]);}return r;};
+const onSeg=(p,[a,b])=>{const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));return {x:a.x+t*dx,y:a.y+t*dy};};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function snapPoint(p,r){let best=null,d=r;const segs=segsOf(entities);for(const s of segs)for(const q of s)if(dist(p,q)<d){d=dist(p,q);best=q;}if(best)return best;d=r;for(const s of segs){const q=onSeg(p,s);if(dist(p,q)<d){d=dist(p,q);best=q;}}return best;}
+function gapLines(list,max){
+  const segs=segsOf(list),key=p=>Math.round(p.x)+','+Math.round(p.y),deg=new Map();
+  for(const s of segs)for(const p of s)deg.set(key(p),(deg.get(key(p))||0)+1);
+  const ends=[];for(const [a,b] of segs){if(deg.get(key(a))===1)ends.push({p:a,o:b});if(deg.get(key(b))===1)ends.push({p:b,o:a});}
+  const made=[],used=new Set();
+  const pairs=[];for(let i=0;i<ends.length;i++)for(let j=i+1;j<ends.length;j++){const d=dist(ends[i].p,ends[j].p);if(d>.5&&d<=max)pairs.push([d,i,j]);}
+  pairs.sort((a,b)=>a[0]-b[0]);
+  for(const [,i,j] of pairs)if(!used.has(i)&&!used.has(j)){used.add(i);used.add(j);made.push({type:'LINE',pts:[ends[i].p,ends[j].p]});}
+  ends.forEach(({p,o},i)=>{if(used.has(i))return;let best=null,d=max;const n=dist(p,o)||1;
+    for(const s of segs){if(s.some(q=>dist(q,p)<.5))continue;const q=onSeg(p,s),g=dist(p,q);if(g<=d&&(g<1.5||((p.x-o.x)*(q.x-p.x)+(p.y-o.y)*(q.y-p.y))/(n*g)>.7)){d=g;best=q;}}
+    if(best&&d>.5)made.push({type:'LINE',pts:[p,best]});});
+  return made;
+}
+/*JOIN-END*/
+$('joinTool').onclick=()=>{joinMode=!joinMode;cutting=false;if(joinMode&&areaMode)$('areaTool').click();pending=[];pick=null;$('joinTool').textContent=joinMode?'✔ শেষ করুন':'📏 সিলেক্ট / মাপ / জোড়ো';say(joinMode?'যে লাইনের মাপ দেখবেন বা জুড়বেন সেটায় ট্যাপ করুন।':'জোড়া বন্ধ হয়েছে।','good');draw();};
+$('autoJoin').onclick=()=>{const mm=+$('gapSize').value,made=gapLines(entities.filter(e=>!e.glyph),unit<1?mm/unit:mm*5);if(!made.length){say('এই মাপের কোনো ফাঁক পাওয়া যায়নি।','warn');return;}snapshot();entities=entities.concat(made);draw();say(`${made.length}টি ফাঁক জোড়া হয়েছে। ভুল হলে Undo চাপুন।`,'good');};
+const tapAct=ev=>{if(drawMode&&cpWaiting<0){const at=pos(ev),raw=imagePoint(at.x,at.y),R=14*canvas.width/canvas.getBoundingClientRect().width/view.scale;
+    const near=pen.find(q=>Math.hypot(q.x-raw.x,q.y-raw.y)<R),p={...(near||snapPoint(raw,R)||raw)};const last=pen[pen.length-1];if(last&&Math.hypot(p.x-last.x,p.y-last.y)<R/3)return;pen.push(p);say(pen.length>1?'দূরত্ব: '+lengthText(pen.slice(-2))+'। আরও পয়েন্ট দিন, অথবা শেষ করুন।':'পরের পয়েন্টে ট্যাপ করুন।','good');draw();return;}
+  if(cpWaiting<0&&!numMode&&!joinMode&&!areaMode&&tool==='select'){const at=pos(ev),hit=textHit(imagePoint(at.x,at.y));chosen=hit||null;if(hit){selected=entities.indexOf(hit);draw();say(`লেখা "${hit.text}" সিলেক্ট হয়েছে। এখন মাপ বা রং বদলান।`,'good');return;}draw();}if(numMode&&cpWaiting<0){const at=pos(ev);typeNumber(imagePoint(at.x,at.y));return;}if(areaMode&&cpWaiting<0){const at=pos(ev);areaTap(imagePoint(at.x,at.y));draw();return;}if(joinMode&&cpWaiting<0){const at=pos(ev),raw=imagePoint(at.x,at.y),R=grip()*3;
+  if(cutting&&pick){if(dist(raw,onSeg(raw,pick.pts))>R){say('লাল লাইনের উপরে ট্যাপ করুন।','warn');return;}snapshot();if(cutAt(raw))say('লাইনটি দুই ভাগে আলাদা হয়েছে।','good');else{history.pop();say('মাথা থেকে একটু ভেতরে ট্যাপ করুন।','warn');}cutting=false;pick=null;draw();return;}
+  if(pick){const g=[pick.a,pick.m,pick.b].filter(q=>dist(q,raw)<R).sort((u,v)=>dist(u,raw)-dist(v,raw))[0];if(g){pick.from=g;say('পয়েন্ট বাছা হয়েছে (হলুদ)। এবার যেখানে জুড়বেন সেখানে ট্যাপ করুন। '+measure(pick.pts),'good');draw();return;}}
+  let seg=null,d=R;for(const g of segsOf(entities)){const k=dist(raw,onSeg(raw,g));if(k<d){d=k;seg=g;}}
+  if(pick&&pick.from){if(!seg){say('অন্য লাইনের উপরে বা তার মাথায় ট্যাপ করুন।','warn');return;}
+    const to=seg.filter(q=>dist(q,raw)<R).sort((u,v)=>dist(u,raw)-dist(v,raw))[0]||onSeg(raw,seg);
+    if(dist(pick.from,to)>.5){snapshot();const pts=[{...pick.from},{...to}];entities.push({type:'LINE',pts});say('লাইন জোড়া হয়েছে। নতুন অংশের '+measure(pts),'good');}pick=null;draw();return;}
+  pick=seg?chain(seg):null;if(seg)lastSide=seg.map(q=>({...q}));say(pick?'সিলেক্ট হয়েছে। '+measure(pick.pts)+' জুড়তে লাল লাইনের একটি পয়েন্টে ট্যাপ করুন।':'লাইনের উপরে ট্যাপ করুন।',pick?'good':'warn');draw();return;}const s=pos(ev),p=imagePoint(s.x,s.y);if(cpWaiting>=0){cpPixels[cpWaiting]=p;cpWaiting=-1;$('calModal').classList.add('hide');say('Control Point বসানো হয়েছে। এবার Easting/Northing লিখুন।','good');draw();return;}if(tool==='point'){snapshot();entities.push({type:'POINT',pts:[p]});draw();return;}if(tool==='line'||tool==='polyline'){pending.push(p);if(tool==='line'&&pending.length===2){snapshot();entities.push({type:'LINE',pts:[...pending]});pending=[];}draw();return;}if(tool==='select'){let hit=-1;for(let i=entities.length-1;i>=0;i--){if(entities[i].pts.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<12/view.scale)){hit=i;break;}}selected=hit;drag={sx:s.x,sy:s.y,vx:view.x,vy:view.y,moved:false};draw();}};
+const fingers=new Map();let moved=false,start=null,held=null;
+function gripAt(s){if(!joinMode||!pick)return null;const p=imagePoint(s.x,s.y),R=grip()*3,d=q=>Math.hypot(q.x-p.x,q.y-p.y);const q=[pick.a,pick.b,pick.m].filter(q=>d(q)<R).sort((a,b)=>d(a)-d(b))[0];return q?{q,last:p,saved:false}:null;}
+function dragGrip(s){const p=imagePoint(s.x,s.y);if(!held.saved){snapshot();held.saved=true;const which=held.q===pick.a?0:held.q===pick.b?1:2,l=detach();if(l){pick=chain(l.pts);held.q=[pick.a,pick.b,pick.m][which];}}
+  if(held.q===pick.m){const dx=p.x-held.last.x,dy=p.y-held.last.y;for(const q of new Set([...pick.pts,pick.m])){q.x+=dx;q.y+=dy;}}
+  else{held.q.x=p.x;held.q.y=p.y;}held.last=p;pick.from=held.q;draw();}
+function dropGrip(){const q=held.q;if(q!==pick.m){const own=new Set(pick.pts),others=segsOf(entities).filter(g=>!own.has(g[0])&&!own.has(g[1])),R=grip()*3;let best=null,d=R;for(const g of others)for(const v of g){const k=Math.hypot(v.x-q.x,v.y-q.y);if(k<d){d=k;best=v;}}
+    if(!best){d=R;for(const g of others){const v=onSeg(q,g),k=Math.hypot(v.x-q.x,v.y-q.y);if(k<d){d=k;best=v;}}}
+    if(best){q.x=best.x;q.y=best.y;say('পয়েন্ট সরিয়ে জোড়া হয়েছে। '+measure(pick.pts),'good');}else say('পয়েন্ট সরানো হয়েছে, কোনো লাইনে লাগেনি। '+measure(pick.pts),'warn');}
+  else say('লাইন সরানো হয়েছে।','good');pick=null;draw();}
+canvas.addEventListener('pointerdown',ev=>{canvas.setPointerCapture(ev.pointerId);if(!fingers.size){moved=false;start=pos(ev);held=copyMode?null:gripAt(start);if(copyMode)lassoDown(start);entityDrag=null;if(tool==='select'&&!joinMode&&!areaMode&&!numMode&&!drawMode&&!copyMode&&!held){const ip=imagePoint(start.x,start.y),divider=shareDividerAt(ip),idx=divider>=0?divider:entityAt(ip);if(idx>=0){entityDrag={idx,last:ip,saved:false};selected=idx;say(entities[idx].type==='TEXT'?'দাগ নম্বর সিলেক্ট হয়েছে—আঙুল ধরে সরান।':(shareState&&shareState.lineIndices.includes(idx)?'ভাগের লাইন সিলেক্ট হয়েছে—আঙুল ধরে সরান।':'ড্রয়িং সিলেক্ট হয়েছে—আঙুল ধরে সরান।'),'good');}}}else{moved=true;held=null;}fingers.set(ev.pointerId,pos(ev));});
+canvas.addEventListener('pointermove',ev=>{if(!fingers.has(ev.pointerId))return;const old=[...fingers.values()];const s=pos(ev),prev=fingers.get(ev.pointerId);fingers.set(ev.pointerId,s);const now=[...fingers.values()];
+  if(now.length===1){if(copyMode){if(!moved&&Math.hypot(s.x-start.x,s.y-start.y)<10)return;moved=true;lassoMove(s);return;}if(!moved&&Math.hypot(s.x-start.x,s.y-start.y)<10)return;moved=true;if(held){dragGrip(s);return;}if(entityDrag){const p=imagePoint(s.x,s.y),dx=p.x-entityDrag.last.x,dy=p.y-entityDrag.last.y,e=entities[entityDrag.idx];if(e){if(!entityDrag.saved){snapshot();entityDrag.saved=true;}const group=shareState&&shareState.groups.find(g=>g.indices.includes(entityDrag.idx));const targets=group?group.indices.map(id=>entities[id]).filter(Boolean):[e];for(const target of targets)for(const q of target.pts){q.x+=dx;q.y+=dy;}if(group)group.value+=dx*shareState.n.x+dy*shareState.n.y;entityDrag.last=p;if(group)refreshShareAreas();}draw();return;}view.x+=s.x-prev.x;view.y+=s.y-prev.y;}
+  else{const mid=a=>({x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}),gap=a=>Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,m0=mid(old),m1=mid(now),p=imagePoint(m0.x,m0.y);view.scale=Math.max(.02,Math.min(600,view.scale*gap(now)/gap(old)));view.x=m1.x-p.x*view.scale;view.y=m1.y-p.y*view.scale;}
+  draw();});
+canvas.addEventListener('pointerup',ev=>{if(!fingers.delete(ev.pointerId))return;if(copyMode){if(!fingers.size)lassoUp(pos(ev),moved);return;}if(held&&moved){dropGrip();held=null;entityDrag=null;return;}held=null;if(!moved&&!fingers.size){tapAct(ev);drag=null;}entityDrag=null;});
+canvas.addEventListener('pointercancel',ev=>fingers.delete(ev.pointerId));
+$('showMap').onchange=draw;
+function resizeText(f){const t=targets();if(!t.length){say('ছোট-বড় করার মতো কোনো লেখা নেই।','warn');return;}snapshot();pick=null;
+  for(const e of t){const [a,b]=e.pts,n=Math.hypot(b.x-a.x,b.y-a.y)||1,x=(b.x-a.x)/n,y=(b.y-a.y)/n,w=e.w||e.h*.55*e.text.length,k=(1-f)/2,dx=(x*w+y*e.h)*k,dy=(y*w-x*e.h)*k;for(const p of e.pts){p.x+=dx;p.y+=dy;}e.h*=f;e.w=w*f;}
+  draw();say(chosen&&t[0]===chosen?'সিলেক্ট করা লেখার মাপ বদলানো হয়েছে।':`${t.length}টি লেখার মাপ বদলানো হয়েছে।`,'good');}
+$('cutPick').onclick=()=>{if(!pick){say('আগে "সিলেক্ট / মাপ / জোড়ো" চালু করে একটি লাইনে ট্যাপ করুন।','warn');return;}cutting=true;pick.from=null;say('লাল লাইনের যেখানে কাটবেন সেখানে ট্যাপ করুন।','good');draw();};
+$('delPick').onclick=()=>{if(!pick){say('আগে "সিলেক্ট / মাপ / জোড়ো" চালু করে একটি লাইনে ট্যাপ করুন।','warn');return;}
+  const same=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)<.6,gone=(a,b)=>pick.pts.some((p,i)=>i&&((same(a,pick.pts[i-1])&&same(b,p))||(same(b,pick.pts[i-1])&&same(a,p))));
+  snapshot();entities=entities.flatMap(e=>{if(e.type==='TEXT'||e.type==='POINT')return [e];const g=segsOf([e]);return g.some(([a,b])=>gone(a,b))?g.filter(([a,b])=>!gone(a,b)).map(([a,b])=>({type:'LINE',pts:[a,b]})):[e];});
+  pick=null;selected=-1;draw();say('সিলেক্ট করা লাইন মোছা হয়েছে। ফেরাতে Undo চাপুন।','good');};
+$('areaTool').onclick=()=>{areaMode=!areaMode;area=null;if(areaMode&&joinMode)$('joinTool').click();$('areaTool').textContent=areaMode?'✔ ক্ষেত্রফল শেষ':'▦ দাগের ক্ষেত্রফল';if(areaMode)say('যে দাগের ক্ষেত্রফল চান তার ভেতরে ট্যাপ করুন।','good');draw();};
+/* saved files (IndexedDB) */
+const dbP=new Promise((ok,no)=>{const r=indexedDB.open('amgo-files',1);r.onupgradeneeded=()=>{r.result.createObjectStore('meta',{keyPath:'id'});r.result.createObjectStore('data',{keyPath:'id'});};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});dbP.catch(()=>{});
+const tx=async(stores,mode,fn)=>{const db=await dbP;return new Promise((ok,no)=>{const t=db.transaction(stores,mode),r=fn(t);t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error);});};
+const put=(m,d)=>tx(['meta','data'],'readwrite',t=>{t.objectStore('meta').put(m);t.objectStore('data').put(d);});
+const read=(store,id)=>tx([store],'readonly',t=>id?t.objectStore(store).get(id):t.objectStore(store).getAll());
+let openId=null;const withTime=pr=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error('সময় শেষ')),15000))]);
+const shut=()=>document.querySelectorAll('.box').forEach(b=>b.hidden=true);document.querySelectorAll('.shut').forEach(b=>b.onclick=shut);
+$('saveBtn').onclick=()=>{if(!entities.length){say('সেভ করার মতো ড্রয়িং নেই।','warn');return;}if(!$('fName').value&&original)$('fName').value=original.name.replace(/\.[^.]+$/,'');$('saveBox').hidden=false;};
+$('doSave').onclick=async()=>{const p=$('pName').value.trim(),n=$('fName').value.trim();if(!p||!n){alert('প্রজেক্টের নাম ও ফাইলের নাম দুটোই লিখুন।');return;}
+  try{const id=JSON.stringify([p,n]);if(id!==openId&&await read('meta',id)&&!confirm('এই নামে ফাইল আছে। বদলে দেবেন?'))return;
+    let blob=null;if(mapImage){const c=document.createElement('canvas');c.width=mapImage.width;c.height=mapImage.height;c.getContext('2d').drawImage(mapImage,0,0);blob=await new Promise(ok=>c.toBlob(ok,'image/webp',.85));}
+    const m={id,project:p,name:n,time:Date.now()},d={id,entities:JSON.stringify(entities),blob,unit,known,cal,cpPixels,mapKind,scale:$('mapScale').value,share:shareState?{...shareState,r:{...shareState.r,layer:null}}:null};
+    try{await withTime(put(m,d));}catch(first){try{await withTime(put(m,{...d,blob:null}));alert('জায়গা বা ফোনের সীমার জন্য পিছনের ম্যাপ ছাড়া সেভ হল।');}catch(second){const url=blob?await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(blob);}):null;download((p+'_'+n).replace(/[\\/:*?"<>|]/g,'-')+'.amgo',JSON.stringify({m,d:{...d,blob:url}})+'\n','application/octet-stream');shut();alert('এই ব্রাউজারে তালিকায় সেভ করা যাচ্ছে না ('+((second&&second.message)||'অনুমতি নেই')+'). ফাইলটি Downloads-এ নামানো হয়েছে।');return;}}
+    alert('সেভ হয়েছে: '+p+' / '+n);
+    openId=id;navigator.storage&&navigator.storage.persist&&navigator.storage.persist();shut();say(`সেভ হয়েছে: ${p} / ${n}`,'good');}catch(e){alert('সেভ হয়নি: '+(e&&e.message||'ব্রাউজারে জায়গা বা অনুমতি নেই'));}};
+async function openFile(m){const d=await read('data',m.id);if(!d){alert('ফাইলটি পাওয়া যায়নি।');return;}
+  let c=null;if(d.blob){const im=await createImageBitmap(d.blob);c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);}
+  entities=JSON.parse(d.entities);mapImage=c;mapKind=d.mapKind;unit=d.unit;known=d.known;cal=d.cal;cpPixels=d.cpPixels;$('mapScale').value=d.scale;history=[];pick=null;area=null;pending=[];selected=-1;original=null;pdfDoc=null;$('pdfToCad').disabled=true;
+  shareState=d.share||null;openId=m.id;$('pName').value=m.project;$('fName').value=m.name;shut();fit();say(`খোলা হয়েছে: ${m.project} / ${m.name}`,'good');}
+let metas=[];
+function showList(){const q=$('fSearch').value.trim().toLowerCase();$('fCount').textContent=metas.length;const box=$('fList');box.textContent='';
+  for(const m of metas.filter(m=>(m.project+' '+m.name).toLowerCase().includes(q))){const row=document.createElement('div');row.className='frow';const o=document.createElement('button'),x=document.createElement('button');o.textContent=`${m.project} / ${m.name} · ${new Date(m.time).toLocaleDateString('bn-IN')}`;o.onclick=()=>openFile(m).catch(e=>alert('খোলা যায়নি: '+e.message));x.textContent='🗑';x.className='orange';
+    x.onclick=async()=>{if(!confirm(`"${m.name}" মুছে ফেলবেন?`))return;await tx(['meta','data'],'readwrite',t=>{t.objectStore('meta').delete(m.id);t.objectStore('data').delete(m.id);});loadList();};row.append(o,x);box.append(row);}}
+async function loadList(){metas=(await read('meta')).sort((a,b)=>a.project.localeCompare(b.project,'bn',{numeric:true})||a.name.localeCompare(b.name,'bn',{numeric:true}));showList();}
+$('listBtn').onclick=()=>{$('listBox').hidden=false;loadList().catch(()=>alert('এই ব্রাউজারে ফাইল সেভ রাখা যাচ্ছে না।'));};
+$('fSearch').oninput=showList;
+$('backup').onclick=async()=>{const parts=[];for(const m of await read('meta')){const d=await read('data',m.id);const url=d.blob?await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(d.blob);}):null;parts.push(new Blob([JSON.stringify({m,d:{...d,blob:url}})+'\n']));}
+  if(!parts.length){alert('কোনো সেভ করা ফাইল নেই।');return;}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts));a.download='AMGO_backup.amgo';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);};
+$('restore').onchange=async e=>{const file=e.target.files[0];if(!file)return;let count=0,rest=[];
+  const one=async text=>{if(!text.trim())return;const {m,d}=JSON.parse(text);if(await read('meta',m.id))return;d.blob=d.blob?await (await fetch(d.blob)).blob():null;await put(m,d);count++;};
+  try{const rd=file.stream().pipeThrough(new TextDecoderStream()).getReader();for(;;){const {value,done}=await rd.read();if(done)break;const bits=value.split('\n');rest.push(bits.shift());while(bits.length){await one(rest.join(''));rest=[bits.shift()];}}await one(rest.join(''));alert(`${count}টি ফাইল ফেরানো হয়েছে।`);}catch(err){alert('ব্যাকআপ পড়া যায়নি। '+count+'টি ফাইল ফেরানো হয়েছে।');}
+  e.target.value='';loadList();};
+function refreshShareAreas(){if(!shareState)return;const {r,n,labelIndices}=shareState;const cuts=shareState.groups.map(g=>g.value).sort((a,b)=>a-b);const counts=new Array(cuts.length+1).fill(0);for(const id of r.q){const x=id%r.w,y=(id-x)/r.w,p={x:r.ox+(x+.5)/r.k,y:r.oy+(y+.5)/r.k},v=p.x*n.x+p.y*n.y;let j=0;while(j<cuts.length&&v>cuts[j])j++;counts[j]++;}const total=counts.reduce((a,b)=>a+b,0)||1;labelIndices.forEach((idx,j)=>{const e=entities[idx];if(!e)return;const f=counts[j]/total,t=areaText(r.px*f),val=t[2]?parseFloat(t[2]).toFixed(2)+' শতক':(f*100).toFixed(1)+'%';e.text=`${j+1}: ${val}`+(e.shareName?' - '+e.shareName:'');e.w=e.h*.55*e.text.length;});shareState.lastAreas=counts.map(c=>r.px*c/total);shareState.lastFractions=counts.map(c=>c/total);say('ভাগের সীমানা সরানো হয়েছে — সব ভাগের ক্ষেত্রফল নতুন অবস্থান অনুযায়ী পুনরায় হিসাব হয়েছে।','good');draw();}
+function entityAt(p){const R=Math.max(grip()*3,10/view.scale);for(let i=entities.length-1;i>=0;i--){const e=entities[i];if(e.type==='TEXT'){const a=e.pts[0],b=e.pts[1]||{x:a.x+1,y:a.y},dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,vx=-uy,vy=ux,rx=p.x-a.x,ry=p.y-a.y,u=rx*ux+ry*uy,v=rx*vx+ry*vy,w=e.w||e.h*.6*e.text.length;if(u>=-R&&u<=w+R&&v>=-e.h-R&&v<=R)return i;}else if(e.type==='POINT'){if(dist(p,e.pts[0])<R)return i;}else{for(const [a,b] of segsOf([e]))if(dist(p,onSeg(p,[a,b]))<R)return i;}}return -1;}
+function shareDividerAt(p){if(!shareState)return -1;const R=Math.max(grip()*7,24/view.scale);let best=-1,bd=R;for(const g of shareState.groups){for(const i of g.indices){const e=entities[i];if(!e)continue;for(const q of [e.pts[0],e.pts[e.pts.length-1]]){const d=dist(p,q);if(d<bd){bd=d;best=i;}}for(const [a,b] of segsOf([e])){const d=dist(p,onSeg(p,[a,b]));if(d<bd){bd=d;best=i;}}}}return best;}
+$('shareBtn').onclick=()=>{if(!area||area.stamp!==stamp()){say('আগে "দাগের ক্ষেত্রফল" চালু করে দাগের ভেতরে ট্যাপ করুন।','warn');return;}$('shareBox').hidden=false;};
+$('doShare').onclick=()=>{const shares=parseShares($('shares').value);if(shares.length<2||shares.length>20||!shares.every(x=>x>0&&isFinite(x))){alert('অন্তত দুটি শেয়ার লিখুন, যেমন 1,1,2');return;}
+  let n=$('shareDir').value==='h'?{x:0,y:1}:{x:1,y:0};
+  if($('shareDir').value==='s'){if(!lastSide){alert('আগে "সিলেক্ট / মাপ / জোড়ো" দিয়ে দাগের একটি বাহুতে ট্যাপ করুন।');return;}const [a,b]=lastSide,L=Math.hypot(b.x-a.x,b.y-a.y)||1;n={x:-(b.y-a.y)/L,y:(b.x-a.x)/L};if(n.x+n.y<0)n={x:-n.x,y:-n.y};}
+  if($('shareRev').checked)n={x:-n.x,y:-n.y};
+  const r=area,res=splitPlot(r,shares,n),h=Math.max(r.box[2]-r.box[0],r.box[3]-r.box[1])/28;snapshot();const lineStart=entities.length;entities.push(...res.lines);const lineIndices=res.lines.map((_,i)=>lineStart+i),labelIndices=[];
+  const info=res.fractions.map((f,i)=>{const t=areaText(r.px*f),p=res.spots[i],dec=t[2]?parseFloat(t[2]).toFixed(2)+' dec':(f*100).toFixed(1)+'%',label=`${i+1}: ${dec}`,room=f*(Math.abs(n.x)*(r.box[2]-r.box[0])+Math.abs(n.y)*(r.box[3]-r.box[1])),lh=Math.min(h,room*.9/(.6*label.length)),w=lh*.55*label.length;labelIndices.push(entities.length);entities.push({type:'TEXT',text:label,h:lh,w,pts:[{x:p.x-w/2,y:p.y},{x:p.x-w/2+10,y:p.y}]});return `ভাগ ${i+1}: ${t[2]?t[2]+' · '+t[0]:dec}`;});
+  const grouped=[];for(let cutIndex=0;cutIndex<res.fractions.length-1;cutIndex++){const ids=lineIndices.filter(idx=>entities[idx]?.shareCut===cutIndex);if(!ids.length)continue;const v=ids.length?entities[ids[0]].pts.reduce((a,p)=>a+p.x*n.x+p.y*n.y,0)/2:0;grouped.push({cutIndex,value:v,indices:ids});}shareState={r,n,lineIndices,labelIndices,groups:grouped,lastFractions:res.fractions.slice()};area=null;shut();draw();say(info.join(' | ')+ ' — ভাগের সীমানার যেকোনো অংশ বা দুই প্রান্তে টাচ করে ধরে সরান; পুরো সীমানা একসঙ্গে সরবে এবং ক্ষেত্রফল সঙ্গে সঙ্গে বদলাবে।','good');};
+const shareLabels=()=>entities.filter(e=>e.type==='TEXT'&&/^\d+: /.test(e.text));
+$('nameBtn').onclick=()=>{const list=shareLabels();if(!list.length){say('আগে "শেয়ার ভাগ" দিয়ে দাগ ভাগ করুন।','warn');return;}const box=$('nameList');box.textContent='';
+  for(const e of list){const l=document.createElement('label'),i=document.createElement('input');l.textContent='ভাগ '+e.text.split(' - ')[0];i.value=e.shareName||'';i.placeholder='নাম';i.label=e;box.append(l,i);}$('nameBox').hidden=false;};
+$('doNames').onclick=()=>{const inputs=[...$('nameList').querySelectorAll('input')];snapshot();for(const i of inputs){const e=i.label;if(!entities.includes(e))continue;e.shareName=i.value.trim();e.text=e.text.split(' - ')[0]+(e.shareName?' - '+e.shareName:'');e.w=e.h*.55*e.text.length;}shut();draw();say('নাম বসানো হয়েছে।','good');};
+/*ROT-START*/
+function rotateAll(deg){if(!mapImage&&!entities.length){say('আগে ফাইল আপলোড করুন।','warn');return;}
+  const W=mapImage?mapImage.width:0,H=mapImage?mapImage.height:0;
+  const T=deg===90?p=>({x:H-p.y,y:p.x}):deg===180?p=>({x:W-p.x,y:H-p.y}):p=>({x:p.y,y:W-p.x});
+  const done=new Set(),move=p=>{if(p&&!done.has(p)){done.add(p);const q=T(p);p.x=q.x;p.y=q.y;}};
+  for(const e of entities)e.pts.forEach(move);cpPixels.forEach(move);
+  if(shareState){const r=shareState.r,w=r.w,h=r.q.reduce((m,i)=>Math.max(m,Math.floor(i/w)),0)+1,nw=deg===180?w:h;
+    r.q=r.q.map(i=>{const x=i%w,y=(i-x)/w,[a,b]=deg===90?[h-1-y,x]:deg===180?[w-1-x,h-1-y]:[y,w-1-x];return b*nw+a;});
+    const corner=deg===90?{x:r.ox,y:r.oy+h/r.k}:deg===180?{x:r.ox+w/r.k,y:r.oy+h/r.k}:{x:r.ox+w/r.k,y:r.oy},c=T(corner);r.ox=c.x;r.oy=c.y;r.w=nw;r.layer=null;
+    const o=T({x:0,y:0}),m=shareState.n,n=deg===90?{x:-m.y,y:m.x}:deg===180?{x:-m.x,y:-m.y}:{x:m.y,y:-m.x};shareState.n=n;for(const g of shareState.groups)g.value+=o.x*n.x+o.y*n.y;}
+  if(mapImage){const c=document.createElement('canvas');c.width=deg===180?W:H;c.height=deg===180?H:W;const g=c.getContext('2d');if(deg===90){g.translate(H,0);}else if(deg===180){g.translate(W,H);}else{g.translate(0,W);}g.rotate(deg*Math.PI/180);g.drawImage(mapImage,0,0);mapImage=c;}
+  const hadCal=!!cal;cal=null;history=[];pick=null;area=null;pending=[];selected=-1;entityDrag=null;lastSide=null;fit();
+  say(`${deg}° ঘোরানো হয়েছে।`+(hadCal?' Calibrate আবার করুন।':''),'good');}
+/*ROT-END*/
+$('rotR').onclick=()=>rotateAll(90);$('rot180').onclick=()=>rotateAll(180);$('rotL').onclick=()=>rotateAll(270);
+function numberHeight(){const med=a=>a.sort((x,y)=>x-y)[a.length>>1];const t=entities.filter(e=>e.type==='TEXT').map(e=>e.h);if(t.length)return med(t);
+  const g=entities.filter(e=>e.glyph).map(e=>Math.max(...e.pts.map(p=>p.y))-Math.min(...e.pts.map(p=>p.y))).filter(v=>v>5);if(g.length)return med(g);
+  return mapImage?Math.max(mapImage.width,mapImage.height)*.012:20;}
+function typeNumber(p){const hit=entities.find(e=>{if(e.type!=='TEXT')return false;const [a,b]=e.pts,L=Math.hypot(b.x-a.x,b.y-a.y)||1,x=(b.x-a.x)/L,y=(b.y-a.y)/L,dx=p.x-a.x,dy=p.y-a.y,u=dx*x+dy*y,v=dx*y-dy*x;return u>=0&&u<=(e.w||e.h*.55*e.text.length)&&v>=0&&v<=e.h;});
+  let text=prompt(hit?'নম্বর বদলান (মুছতে ঘর খালি রাখুন):':'দাগ নম্বর লিখুন:',hit?hit.text:'');if(text===null)return;
+  text=text.trim();if(!hit&&!text)return;
+  snapshot();if(hit){if(text){hit.text=text;hit.w=hit.h*.55*text.length;}else entities.splice(entities.indexOf(hit),1);}
+  else{const h=numberHeight(),w=h*.55*text.length,x=p.x-w/2,y=p.y+h/2;
+    entities=entities.filter(e=>!(e.glyph&&e.pts.every(q=>Math.abs(q.x-p.x)<=w/2+h*.3&&Math.abs(q.y-p.y)<=h*.8)));
+    entities.push({type:'TEXT',text,h,w,pts:[{x,y},{x:x+10,y}]});}
+  draw();say(text?`নম্বর বসানো হয়েছে: ${text}`:'নম্বর মোছা হয়েছে।','good');}
+let numMode=false;
+$('numTool').onclick=()=>{numMode=!numMode;if(numMode){if(joinMode)$('joinTool').click();if(areaMode)$('areaTool').click();}$('numTool').textContent=numMode?'✔ নম্বর লেখা শেষ':'🔢 নম্বর লিখুন';say(numMode?'যেখানে নম্বর বসাবেন সেখানে ট্যাপ করুন।':'নম্বর লেখা বন্ধ হয়েছে।','good');draw();};
+for(const id of ['joinTool','areaTool'])$(id).addEventListener('click',()=>{if(numMode&&(joinMode||areaMode))$('numTool').click();});
+$('viewLang').onchange=draw;
+let chosen=null,drawMode=false,pen=[];
+function textHit(p){return entities.find(e=>{if(e.type!=='TEXT')return false;const a=e.pts[0],b=e.pts[1]||{x:a.x+1,y:a.y},L=Math.hypot(b.x-a.x,b.y-a.y)||1,x=(b.x-a.x)/L,y=(b.y-a.y)/L,dx=p.x-a.x,dy=p.y-a.y,u=dx*x+dy*y,v=dx*y-dy*x,m=e.h*.3;return u>=-m&&u<=(e.w||e.h*.55*e.text.length)+m&&v>=-m&&v<=e.h+m;});}
+function targets(){return chosen&&entities.includes(chosen)?[chosen]:entities.filter(e=>e.type==='TEXT');}
+$('textColor').onchange=()=>{const c=$('textColor').value,t=targets();if(!c)return;if(!t.length){say('রং বদলানোর মতো লেখা নেই।','warn');return;}snapshot();for(const e of t)e.color=c;$('textColor').value='';draw();say(`${t.length}টি লেখার রং বদলানো হয়েছে।`,'good');};
+function areaOf(p){return Math.abs(p.reduce((a,q,i)=>{const r=p[(i+1)%p.length];return a+q.x*r.y-r.x*q.y;},0))/2;}
+function drawMeasures(ctx){const k=canvas.width/(canvas.getBoundingClientRect().width||canvas.width)/view.scale;
+  const label=(t,x,y,col)=>{ctx.font=`bold ${12*k}px sans-serif`;const w=ctx.measureText(t).width;ctx.fillStyle='#fff';ctx.fillRect(x-w/2-2*k,y-11*k,w+4*k,14*k);ctx.fillStyle=col;ctx.fillText(t,x-w/2,y);};
+  const path=(p,closed)=>{ctx.strokeStyle='#b000b0';ctx.lineWidth=2.5*k;ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));if(closed)ctx.closePath();ctx.stroke();};
+  const sides=(p,closed)=>{for(let i=1;i<p.length+(closed?1:0);i++){const a=p[i-1],b=p[i%p.length];label(lengthText([a,b]),(a.x+b.x)/2,(a.y+b.y)/2,'#800080');}};
+  for(const e of entities){if(!e.drawn)continue;path(e.pts,e.closed);if($('showDist').checked)sides(e.pts,e.closed);
+    if(e.closed){const cx=e.pts.reduce((a,p)=>a+p.x,0)/e.pts.length,cy=e.pts.reduce((a,p)=>a+p.y,0)/e.pts.length,t=areaText(areaOf(e.pts));[t[2]||t[0],t[0]].forEach((v,i)=>{if(t[2]||!i)label(v,cx,cy+i*15*k,'#004a20');});}}
+  if(pen.length){path(pen,false);sides(pen,false);for(const q of pen){ctx.fillStyle='#b000b0';ctx.beginPath();ctx.arc(q.x,q.y,4*k,0,Math.PI*2);ctx.fill();}}ctx.lineWidth=2/view.scale;}
+function finishPen(closed){if(closed&&pen.length>3&&Math.hypot(pen[0].x-pen[pen.length-1].x,pen[0].y-pen[pen.length-1].y)<1)pen.pop();if(pen.length<(closed?3:2)){say(closed?'ক্ষেত্রফলের জন্য অন্তত ৩টি পয়েন্ট দিন।':'অন্তত ২টি পয়েন্ট দিন।','warn');return;}snapshot();entities.push({type:'LWPOLYLINE',pts:pen,closed,drawn:true});const p=pen;pen=[];draw();say(closed?'ঘেরা এলাকার ক্ষেত্রফল: '+areaText(areaOf(p)).join(' · '):'লাইন বসানো হয়েছে। মোট দৈর্ঘ্য: '+lengthText(p),'good');}
+$('penDone').onclick=()=>finishPen(false);$('penClose').onclick=()=>finishPen(true);$('showDist').onchange=draw;
+$('drawTool').onclick=()=>{drawMode=!drawMode;pen=[];chosen=null;if(drawMode){if(joinMode)$('joinTool').click();if(areaMode)$('areaTool').click();if(numMode)$('numTool').click();}$('drawBar').hidden=!drawMode;$('drawTool').textContent=drawMode?'✖ টানা বন্ধ':'✏ লাইন টানুন';say(drawMode?'পয়েন্টে পয়েন্টে ট্যাপ করে লাইন টানুন।':'লাইন টানা বন্ধ হয়েছে।','good');draw();};
+for(const id of ['joinTool','areaTool','numTool'])$(id).addEventListener('click',()=>{if(drawMode&&(joinMode||areaMode||numMode))$('drawTool').click();});
+$('scaleBtn').onclick=()=>{if(!mapImage){say('আগে ছবি বা PDF লোড করুন।','warn');return;}$('scaleBox').hidden=false;};
+$('doScale').onclick=()=>{const v=parseFloat($('scaleVal').value),way=$('scaleWay').value;if(!(v>0)){alert('মাপটি সংখ্যায় লিখুন।');return;}let k=0;
+  if(way==='paper')k=v*330/mapImage.width;else if(way==='dpi')k=330/(v*(mapImage.srcK||1));
+  else{const l=[...entities].reverse().find(e=>e.drawn);if(!l){alert('আগে "লাইন টানুন" দিয়ে জানা দূরত্বের উপর একটি লাইন টানুন।');return;}const px=l.pts.slice(1).reduce((t,p,i)=>t+Math.hypot(p.x-l.pts[i].x,p.y-l.pts[i].y),0);k=v/px;}
+  known=k;cal=null;area=null;shut();draw();say('স্কেল বসানো হয়েছে। ছবির চওড়া = '+Math.round(mapImage.width*k)+' ফুট। এবার ক্ষেত্রফল দেখুন।','good');};
+let copyMode=false,lasso=null,sel=[],clip=null,pasting=false,dragSel=null,pasted=[];
+const ptsOf=list=>[...new Set(list.flatMap(e=>e.pts))];
+const boxOf=list=>{const p=ptsOf(list);return p.reduce((b,q)=>[Math.min(b[0],q.x),Math.min(b[1],q.y),Math.max(b[2],q.x),Math.max(b[3],q.y)],[Infinity,Infinity,-Infinity,-Infinity]);};
+const inside=(p,poly)=>poly.reduce((c,a,i)=>{const b=poly[(i+1)%poly.length];return (a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x?!c:c;},false);
+function lassoDown(s){const p=imagePoint(s.x,s.y);lasso=null;dragSel=null;const live=pasted.filter(e=>entities.includes(e));if(live.length){const b=boxOf(live);if(p.x>=b[0]&&p.x<=b[2]&&p.y>=b[1]&&p.y<=b[3]){dragSel={last:p,list:live,saved:false};return;}}if(!pasting)lasso=[p];}
+function lassoMove(s){const p=imagePoint(s.x,s.y);if(dragSel){if(!dragSel.saved){snapshot();dragSel.saved=true;}const dx=p.x-dragSel.last.x,dy=p.y-dragSel.last.y;for(const q of ptsOf(dragSel.list)){q.x+=dx;q.y+=dy;}dragSel.last=p;}else if(lasso)lasso.push(p);draw();}
+function lassoUp(s,wasMoved){if(dragSel){dragSel=null;draw();return;}
+  if(!wasMoved){lasso=null;if(pasting)pasteAt(imagePoint(s.x,s.y));return;}
+  if(!lasso||lasso.length<3){lasso=null;return;}sel=[];pasted=[];
+  for(const e of entities){if(e.type==='TEXT'||e.type==='POINT'){if(inside(e.pts[0],lasso))sel.push(e);continue;}
+    if(e.pts.every(p=>inside(p,lasso))){sel.push(e);continue;}
+    for(const [a,b] of segsOf([e]))if(inside(a,lasso)&&inside(b,lasso))sel.push({...e,type:'LINE',closed:false,pts:[a,b]});}
+  lasso=null;draw();say(sel.length?`${sel.length}টি অংশ সিলেক্ট হয়েছে। এবার "কপি" চাপুন।`:'ঘেরা এলাকার ভেতরে কোনো লাইন বা লেখা পাওয়া যায়নি।',sel.length?'good':'warn');}
+const clone=list=>JSON.parse(JSON.stringify(list)).map(e=>{delete e.share;delete e.shareNo;return e;});
+function pasteAt(p){const list=clone(clip),b=boxOf(list),dx=p.x-(b[0]+b[2])/2,dy=p.y-(b[1]+b[3])/2;for(const e of list)for(const q of e.pts){q.x+=dx;q.y+=dy;}snapshot();entities.push(...list);pasted=list;sel=[];pasting=false;draw();say('পেস্ট হয়েছে। দরকার হলে ভেতরে আঙুল রেখে টেনে ঠিক জায়গায় বসান।','good');}
+function drawCopy(ctx){if(!copyMode)return;const k=canvas.width/(canvas.getBoundingClientRect().width||canvas.width)/view.scale;ctx.save();ctx.strokeStyle='#ff6d00';ctx.lineWidth=3*k;
+  if(lasso){ctx.setLineDash([6*k,4*k]);ctx.beginPath();lasso.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();}
+  for(const e of [...sel,...pasted.filter(e=>entities.includes(e))]){if(e.type==='TEXT'){ctx.strokeRect(e.pts[0].x,e.pts[0].y-e.h,e.w||e.h*.55*e.text.length,e.h);continue;}ctx.beginPath();e.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));if(e.closed)ctx.closePath();ctx.stroke();}ctx.restore();}
+$('copyTool').onclick=()=>{copyMode=!copyMode;sel=[];pasted=[];lasso=null;pasting=false;if(copyMode){if(joinMode)$('joinTool').click();if(areaMode)$('areaTool').click();if(numMode)$('numTool').click();if(drawMode)$('drawTool').click();}$('copyBar').hidden=!copyMode;$('copyTool').textContent=copyMode?'✖ কপি বন্ধ':'⭕ এলাকা কপি';say(copyMode?'আঙুল না তুলে এলাকার চারদিকে ঘুরিয়ে দাগ দিন। দুই আঙুলে জুম করা যাবে।':'কপি বন্ধ হয়েছে।','good');draw();};
+for(const id of ['joinTool','areaTool','numTool','drawTool'])$(id).addEventListener('click',()=>{if(copyMode&&(joinMode||areaMode||numMode||drawMode))$('copyTool').click();});
+$('doCopy').onclick=()=>{if(!sel.length){say('আগে আঙুল ঘুরিয়ে একটি এলাকা সিলেক্ট করুন।','warn');return;}clip=clone(sel);say('কপি হয়েছে। এবার "পেস্ট" চাপুন।','good');};
+$('doPaste').onclick=()=>{if(!clip){say('আগে কিছু কপি করুন।','warn');return;}pasting=true;sel=[];pasted=[];say('যেখানে বসাবেন সেখানে একবার ট্যাপ করুন।','good');draw();};
+$('textUp').onclick=()=>resizeText(1.2);$('textDown').onclick=()=>resizeText(1/1.2);
+$('undoTop').onclick=()=>{if(pen.length){pen.pop();draw();return;}chosen=null;$('undo').click();};
+function sizeCanvas(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const k=Math.min(window.devicePixelRatio||1,2),c=imagePoint(canvas.width/2,canvas.height/2),old=canvas.width/(canvas.dataset.cssW||r.width);canvas.width=Math.round(r.width*k);canvas.height=Math.round(r.height*k);view.scale*=k/(canvas.dataset.cssW?old:1200/r.width);canvas.dataset.cssW=r.width;view.x=canvas.width/2-c.x*view.scale;view.y=canvas.height/2-c.y*view.scale;draw();}
+$('fullBtn').onclick=()=>{const on=canvas.closest('.workspace').classList.toggle('full');$('fullBtn').textContent=on?'✕ ছোট করুন':'⛶ ফুল স্ক্রিন';sizeCanvas();};
+addEventListener('resize',sizeCanvas);setTimeout(sizeCanvas,0);
+canvas.addEventListener('wheel',ev=>{ev.preventDefault();const s=pos(ev),before=imagePoint(s.x,s.y),factor=ev.deltaY<0?1.15:.87;view.scale=Math.max(.05,Math.min(600,view.scale*factor));view.x=s.x-before.x*view.scale;view.y=s.y-before.y*view.scale;draw();},{passive:false});
+$('finishLine').onclick=()=>{if(pending.length>=2){snapshot();entities.push({type:'LWPOLYLINE',pts:[...pending],closed:false});pending=[];draw();say('Polyline তৈরি হয়েছে।','good');}else say('Polyline তৈরি করতে অন্তত ২টি পয়েন্ট দিন।','warn');};$('undo').onclick=()=>{pick=null;cutting=false;if(pending.length){pending.pop();draw();say('শেষ পয়েন্টটি বাতিল হয়েছে।');return;}if(history.length){entities=JSON.parse(history.pop());selected=-1;draw();say(`শেষ কাজটি Undo হয়েছে। আর ${history.length}টি Undo করা যাবে।`,'good');}else{draw();say('Undo করার মতো আর কিছু নেই।','warn');}};$('deleteSelected').onclick=()=>{if(selected>=0){snapshot();entities.splice(selected,1);selected=-1;draw();}};$('clearDrawing').onclick=()=>{if(entities.length&&confirm('সব Drawing মুছে ফেলবেন?')){snapshot();entities=[];selected=-1;draw();}};
+$('cp1').onclick=()=>startCP(0);$('cp2').onclick=()=>startCP(1);function startCP(i){cpWaiting=i;$('modalText').textContent='ম্যাপের উপর Control Point '+(i+1)+'-এর পরিচিত অবস্থানে টাচ করুন।';$('calModal').classList.remove('hide');} $('cancelCP').onclick=()=>{$('calModal').classList.add('hide');cpWaiting=-1;};
+$('calibrate').onclick=()=>{const vals=['e1','n1','e2','n2'].map(id=>Number($(id).value));if(!cpPixels[0]||!cpPixels[1]||vals.some(v=>!Number.isFinite(v))){say('দুটি Control Point বসিয়ে চারটি Easting/Northing মান দিন।','warn');return;}const dx=cpPixels[1].x-cpPixels[0].x,dy=cpPixels[1].y-cpPixels[0].y,den=dx*dx+dy*dy;if(den<1){say('Control Point দুটির দূরত্ব খুব কম।','warn');return;}const dE=vals[2]-vals[0],dN=vals[3]-vals[1],a=(dE*dx-dN*dy)/den,b=(dE*dy+dN*dx)/den;cal={E1:vals[0],N1:vals[1],a,b};$('calStatus').textContent='Geo-Reference চালু · Scale '+Math.hypot(a,b).toFixed(6)+' coordinate unit / pixel';say('Geo-Referencing সফল। এখন Drawing DXF-এ Easting/Northing অনুযায়ী Export হবে।','good');draw();};$('resetCal').onclick=()=>{cal=null;cpPixels=[null,null];$('calStatus').textContent='Geo-Referencing Reset করা হয়েছে।';draw();};
+$('zoomIn').onclick=()=>zoom(1.25);$('zoomOut').onclick=()=>zoom(.8);function zoom(f){const x=canvas.width/2,y=canvas.height/2,p=imagePoint(x,y);view.scale=Math.max(.05,Math.min(600,view.scale*f));view.x=x-p.x*view.scale;view.y=y-p.y*view.scale;draw();}$('fit').onclick=fit;
+function download(name,content,mime='application/octet-stream'){const blob=new Blob([content],{type:mime}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);}
+/*LANG-START*/
+function toEnglish(t){
+  const C={'ক':'k','খ':'kh','গ':'g','ঘ':'gh','ঙ':'ng','চ':'ch','ছ':'chh','জ':'j','ঝ':'jh','ঞ':'n','ট':'t','ঠ':'th','ড':'d','ঢ':'dh','ণ':'n','ত':'t','থ':'th','দ':'d','ধ':'dh','ন':'n','প':'p','ফ':'f','ব':'b','ভ':'bh','ম':'m','য':'j','র':'r','ল':'l','শ':'sh','ষ':'sh','স':'s','হ':'h','\u09DC':'r','\u09DD':'rh','\u09DF':'y','ৎ':'t'};
+  const V={'অ':'a','আ':'a','ই':'i','ঈ':'i','উ':'u','ঊ':'u','ঋ':'ri','এ':'e','ঐ':'oi','ও':'o','ঔ':'ou'},S={'া':'a','ি':'i','ী':'i','ু':'u','ূ':'u','ৃ':'ri','ে':'e','ৈ':'oi','ো':'o','ৌ':'ou'};
+  const a=Array.from(String(t).replace(/\u09A1\u09BC/g,'\u09DC').replace(/\u09A2\u09BC/g,'\u09DD').replace(/\u09AF\u09BC/g,'\u09DF').replace(/\u09CB|\u09C7\u09BE/g,'ো').replace(/\u09C7\u09D7/g,'ৌ'));
+  let out='',start=true;
+  for(let i=0;i<a.length;i++){const c=a[i],n=a[i+1];let p='';
+    if(c>='০'&&c<='৯')p=String(c.charCodeAt(0)-0x09E6);
+    else if(C[c]){p=C[c];if(!S[n]&&n!=='্'&&(C[n]||V[n]||n==='ং'||n==='ঃ'||n==='ঁ'))p+='a';}
+    else if(V[c])p=V[c];else if(S[c])p=S[c];else if(c==='ং')p='ng';else if(c==='ঃ')p='h';else if(c.charCodeAt(0)<127)p=c;
+    if(p){out+=start&&/[\u0980-\u09FF]/.test(c)?p[0].toUpperCase()+p.slice(1):p;}
+    start=/[\s\-:\/.,()]/.test(c);}
+  return out;}
+/*LANG-END*/
+const showText=t=>{const v=$('viewLang').value;return v==='en'?toEnglish(t):v==='bn'?t.replace(/\d/g,d=>String.fromCharCode(0x09E6+ +d)):t;};
+/*DXF-START*/
+const TPL_B64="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";
+let TPL=null;
+new Response(new Blob([Uint8Array.from(atob(TPL_B64),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(t=>TPL=t.split('\u0000'));
+function dxf(){
+  const o=[],put=(...v)=>{for(let i=0;i<v.length;i+=2)o.push(String(v[i]).padStart(3),String(v[i+1]));},f=v=>v.toFixed(6);
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity,h=62705;
+  const W=entities.map(e=>e.pts.map(p=>{const w=toWorld(p);x0=Math.min(x0,w.x);y0=Math.min(y0,w.y);x1=Math.max(x1,w.x);y1=Math.max(y1,w.y);return w;}));
+  const ACI={'#d00000':1,'#e07000':30,'#008a2e':3,'#075fd0':5,'#b000b0':6,'#000000':7};const start=(type,layer,sub,color)=>put(0,type,5,(h++).toString(16).toUpperCase(),330,'17',100,'AcDbEntity',8,layer,...(ACI[color]?[62,ACI[color]]:[]),100,sub);
+  const xy=(p,c=10)=>put(c,f(p.x),c+10,f(p.y),c+20,'0.0');
+  const L='PDF_VECTOR_GEOMETRY',T='PDF_TEXT_LABELS';
+  const line=(a,b)=>{start('LINE',L,'AcDbLine');xy(a);xy(b,11);};
+  entities.forEach((e,i)=>{const p=W[i];
+    if(e.type==='TEXT'){const dx=p[1].x-p[0].x,dy=p[1].y-p[0].y,k=Math.hypot(dx,dy)/(Math.hypot(e.pts[1].x-e.pts[0].x,e.pts[1].y-e.pts[0].y)||1);start('TEXT',T,'AcDbText',e.color);xy(p[0]);put(40,f(e.h*k),1,($('dxfLang').value==='en'?toEnglish(e.text):e.text).replace(/[^\x20-\x7e]/g,c=>'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0')),50,f(Math.atan2(dy,dx)*180/Math.PI),7,'Standard',100,'AcDbText');}
+    else if(e.type==='POINT'){start('POINT',L,'AcDbPoint');xy(p[0]);}
+    else{for(let j=1;j<p.length;j++)line(p[j-1],p[j]);if(e.closed&&p.length>2)line(p[p.length-1],p[0]);}
+  });
+  if($('showDist').checked){const th=numberHeight()*.7;entities.forEach((e,i)=>{if(!e.drawn)return;const p=W[i],q=e.pts;for(let j=1;j<p.length+(e.closed?1:0);j++){const a=p[j-1],b=p[j%p.length],sc=Math.hypot(b.x-a.x,b.y-a.y)/(Math.hypot(q[j%q.length].x-q[j-1].x,q[j%q.length].y-q[j-1].y)||1);start('TEXT',T,'AcDbText','#b000b0');xy({x:(a.x+b.x)/2,y:(a.y+b.y)/2});put(40,f(th*sc),1,lengthText([q[j-1],q[j%q.length]]).replace('ফুট','ft').replace('মি','m'),7,'Standard',100,'AcDbText');}});}
+  const ext=(t,n,x,y)=>t.replace(new RegExp('(\\'+n+'\\r\\n 10\\r\\n)[^\\r]*(\\r\\n 20\\r\\n)[^\\r]*'),(m,a,b)=>a+f(x)+b+f(y));
+  const head=ext(ext(TPL[0],'$EXTMIN',x0,y0),'$EXTMAX',x1,y1);
+  return head.replace('@SEED@',h.toString(16).toUpperCase())+o.join('\r\n')+'\r\n'+TPL[1];
+}
+/*DXF-END*/
+$('exportDxf').onclick=()=>{if(!entities.length){say('Export করার মতো Drawing নেই।','warn');return;}download('AMGO_Drawing.dxf',dxf(),'application/dxf');say('DXF Export তৈরি হয়েছে।','good');};$('quickDxf').onclick=async()=>{if(!entities.length&&pdfDoc)await convertPdfPageToCad();if(!entities.length){alert('CAD ফাইল তৈরি হয়নি।\n'+(original?$('convertInfo').textContent+'\n'+$('status').textContent:'আগে PDF ফাইল আপলোড করুন।'));return;}download('AMGO_'+new Date().toISOString().slice(0,19).replace(/\D/g,'')+'.dxf',dxf(),'application/dxf');say('DXF ডাউনলোড শুরু হয়েছে।','good');};$('mapScale').onchange=()=>{known=0;say('স্কেল বদলানো হয়েছে। আবার DXF ডাউনলোড করুন।','good');};$('distCal').onclick=()=>{const [a,b]=cpPixels;if(!a||!b){alert('আগে ম্যাপে Control Point 1 ও 2 বসান।');return;}const d=parseFloat(prompt('দুটি পয়েন্টের আসল দূরত্ব (ফুটে) লিখুন:'));const px=Math.hypot(b.x-a.x,b.y-a.y);if(!(d>0)||!px)return;known=d/px;cal=null;say('স্কেল মেলানো হয়েছে (ফুটে)। এখন DXF ডাউনলোড করুন।','good');};$('exportCsv').onclick=()=>{let rows=['Entity,Vertex,Easting,Northing,Local_X,Local_Y'];entities.forEach((e,i)=>e.pts.forEach((p,j)=>{const w=toWorld(p);rows.push(`${e.type}_${i+1},${j+1},${w.x},${w.y},${p.x},${p.y}`)}));download('AMGO_Coordinates.csv','\ufeff'+rows.join('\r\n'),'text/csv;charset=utf-8');};
+function projectData(){return {app:'AMGO System',version:'0.6',entities,cpPixels,cal,view,mapName:original?.name||'',mapKind};}$('saveProject').onclick=()=>download('AMGO_Project.json',JSON.stringify(projectData()),'application/json');$('loadProject').onclick=()=>$('projectFile').click();$('projectFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());entities=d.entities||[];cpPixels=d.cpPixels||[null,null];cal=d.cal||null;view=d.view||view;$('calStatus').textContent=cal?'Saved Geo-Reference loaded.':'Geo-Reference নেই।';draw();say('Project Open হয়েছে। ম্যাপ ইমেজ আলাদা করে আবার Load করতে হতে পারে।','good');}catch(err){say('Project ফাইল পড়া যায়নি।','warn');}};
+$('downloadOriginal').onclick=()=>{if(original)download(original.name,original);};$('clearMap').onclick=()=>{mapImage=null;pdfDoc=null;original=null;$('fileMeta').textContent='কোনো ফাইল নির্বাচন করা হয়নি।';$('downloadOriginal').disabled=true;$('pdfToCad').disabled=true;$('convertInfo').textContent='PDF conversion-এর জন্য PDF লোড করুন।';fit();};
+async function loadPdf(file){say('PDF preview renderer লোড হচ্ছে…');if(!window.pdfjsLib){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});}pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const bytes=await file.arrayBuffer();pdfDoc=await pdfjsLib.getDocument({data:bytes}).promise;$('pdfPageNo').max=pdfDoc.numPages;$('pdfPageNo').value=1;$('pdfToCad').disabled=false;const page=await pdfDoc.getPage(1),one=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(2,2400/Math.max(one.width,one.height))});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;mapImage=c;mapKind='PDF page 1';fit();say(`PDF লোড হয়েছে। মোট ${pdfDoc.numPages} পৃষ্ঠা; আপাতত প্রথম পৃষ্ঠা preview। মূল PDF অক্ষত আছে।`,'good');}
+
+
+/*TRACE-START*/
+function traceBitmap(bin,w,h,minPix,spur=0){
+  const N=[-w,-w+1,1,w+1,w,w-1,-1,-w-1];
+  for(let x=0;x<w;x++){bin[x]=0;bin[(h-1)*w+x]=0;}
+  for(let y=0;y<h;y++){bin[y*w]=0;bin[y*w+w-1]=0;}
+  const seen=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++){if(!bin[i]||seen[i])continue;const q=[i];seen[i]=1;for(let k=0;k<q.length;k++)for(const d of N){const j=q[k]+d;if(bin[j]&&!seen[j]){seen[j]=1;q.push(j);}}if(q.length<minPix)for(const j of q)bin[j]=0;}
+  let list=[];for(let i=0;i<w*h;i++)if(bin[i])list.push(i);
+  let changed=true;
+  while(changed){changed=false;for(let step=0;step<2;step++){const del=[];for(const i of list){if(!bin[i])continue;const p=N.map(d=>bin[i+d]);let B=0,A=0;for(let k=0;k<8;k++){B+=p[k];if(!p[k]&&p[(k+1)%8])A++;}if(B<2||B>6||A!==1)continue;const[n,,e,,so,,we]=p;if(step===0?(n&&e&&so)||(e&&so&&we):(n&&e&&we)||(n&&so&&we))continue;del.push(i);}for(const i of del)bin[i]=0;if(del.length)changed=true;}list=list.filter(i=>bin[i]);}
+  const nb=i=>{const r=[];for(let k=0;k<8;k++){const j=i+N[k];if(!bin[j])continue;if(k%2&&(bin[i+N[k-1]]||bin[i+N[(k+1)%8]]))continue;r.push(j);}return r;};
+  const used=new Set(),key=(a,b)=>a<b?a*(w*h)+b:b*(w*h)+a,paths=[];
+  const walk=(a,b)=>{const path=[a,b];used.add(key(a,b));let prev=a,cur=b;while(true){const n=nb(cur);if(n.length!==2)break;const next=n[0]===prev?n[1]:n[0];if(used.has(key(cur,next)))break;used.add(key(cur,next));path.push(next);prev=cur;cur=next;}paths.push(path);};
+  for(const ends of [true,false])for(const i of list){const n=nb(i);if(ends&&n.length===2)continue;for(const j of n)if(!used.has(key(i,j)))walk(i,j);}
+  return paths.filter(p=>{if(p.length-1>=spur)return true;const a=nb(p[0]).length,b=nb(p[p.length-1]).length;return !((a===1&&b>2)||(b===1&&a>2));}).map(p=>simplify(p.map(i=>({x:i%w,y:Math.floor(i/w)})),1.2));
+}
+/* close 1px breaks, then separate numbers (small blobs) from boundary lines */
+function cleanScan(bin,w,h){const near=[-w-1,-w,-w+1,-1,1,w-1,w,w+1],big=bin.slice();
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(!bin[i])for(const d of near)if(bin[i+d]){big[i]=1;break;}}
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(!bin[i]&&big[i]&&near.every(d=>big[i+d]))bin[i]=1;}
+  const seen=new Uint8Array(w*h),comps=[];
+  for(let i=0;i<w*h;i++){if(!bin[i]||seen[i])continue;const q=[i];seen[i]=1;let x0=w,x1=0,y0=h,y1=0;for(let k=0;k<q.length;k++){const j=q[k],x=j%w,y=(j-x)/w;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);for(const d of near){const n=j+d;if(n>=0&&n<w*h&&bin[n]&&!seen[n]){seen[n]=1;q.push(n);}}}comps.push({q,size:Math.max(x1-x0,y1-y0)+1});}
+  const L=Math.max(w,h),sizes=comps.map(c=>c.size).filter(v=>v>=6&&v<L*.08).sort((a,b)=>a-b),T=Math.min(L*.06,Math.max(L*.012,2.2*(sizes[sizes.length>>1]||0)));
+  const glyph=new Uint8Array(w*h);for(const c of comps)if(c.size<=T){for(const j of c.q){bin[j]=0;if(c.size>=6&&c.q.length>=12)glyph[j]=1;}}
+  return {glyph,T};}
+/* outline of number blobs, so they stay readable in CAD */
+function outlines(m,w,h){const W=w+1,next=new Map(),add=(a,b)=>{if(!next.has(a))next.set(a,[]);next.get(a).push(b);};
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(!m[i])continue;const p=y*W+x;if(!m[i-w])add(p,p+1);if(!m[i+1])add(p+1,p+W+1);if(!m[i+w])add(p+W+1,p+W);if(!m[i-1])add(p+W,p);}
+  const out=[];for(const [start,list] of next){while(list.length){const loop=[start];let cur=list.pop();while(cur!==start){loop.push(cur);const l=next.get(cur);if(!l||!l.length)break;cur=l.pop();}if(loop.length<8)continue;const pts=loop.map(v=>({x:v%W,y:Math.floor(v/W)}));pts.push({...pts[0]});const r=simplify(pts,1.1);r.pop();if(r.length>2)out.push(r);}}
+  return out;}
+function simplify(p,tol){const keep=new Uint8Array(p.length);keep[0]=keep[p.length-1]=1;const st=[[0,p.length-1]];while(st.length){const[a,b]=st.pop(),A=p[a],B=p[b],dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy);let best=tol,at=-1;for(let i=a+1;i<b;i++){const d=L?Math.abs(dy*(p[i].x-A.x)-dx*(p[i].y-A.y))/L:Math.hypot(p[i].x-A.x,p[i].y-A.y);if(d>best){best=d;at=i;}}if(at>0){keep[at]=1;st.push([a,at],[at,b]);}}return p.filter((_,i)=>keep[i]);}
+function binarize(rgba){const n=rgba.length/4,g=new Uint8Array(n),hist=new Array(256).fill(0);for(let i=0;i<n;i++){const j=i*4,a=rgba[j+3]/255;g[i]=Math.round((.299*rgba[j]+.587*rgba[j+1]+.114*rgba[j+2])*a+255*(1-a));hist[g[i]]++;}let sum=0;for(let t=0;t<256;t++)sum+=t*hist[t];let wb=0,sb=0,best=0,th=128;for(let t=0;t<256;t++){wb+=hist[t];if(!wb||wb===n)continue;sb+=t*hist[t];const d=sb/wb-(sum-sb)/(n-wb),v=wb*(n-wb)*d*d;if(v>best){best=v;th=t;}}return g.map(v=>v<=th?1:0);}
+/*TRACE-END*/
+async function traceCanvas(source){
+  const k=Math.min(3,3200/Math.max(source.width,source.height)),c=document.createElement('canvas');
+  c.width=Math.round(source.width*k);c.height=Math.round(source.height*k);
+  const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(source,0,0,c.width,c.height);
+  $('convertInfo').textContent='স্ক্যান ম্যাপের লাইন ট্রেস হচ্ছে… একটু অপেক্ষা করুন।';
+  await new Promise(r=>setTimeout(r,60));
+  const w=c.width,h=c.height,bin=binarize(g.getImageData(0,0,w,h).data),{glyph,T}=cleanScan(bin,w,h);
+  const list=traceBitmap(bin,w,h,12,T*.3).map(pts=>({type:'LWPOLYLINE',pts,closed:false,traced:true}));
+  for(const pts of outlines(glyph,w,h))list.push({type:'LWPOLYLINE',pts,closed:true,traced:true,glyph:true});
+  c.srcK=k;return {canvas:c,list};
+}
+/*DUP-START*/
+function singleLines(list,tol){
+  const cell=Math.max(8,tol*8),grid=new Map(),out=[],texts=[];
+  const near=(p,d)=>{const a=grid.get(Math.floor(p.x/cell)+','+Math.floor(p.y/cell));if(!a)return false;return a.some(([u,v])=>{const dx=v.x-u.x,dy=v.y-u.y,L=Math.hypot(dx,dy)||1,t=((p.x-u.x)*dx+(p.y-u.y)*dy)/(L*L);return t>=0&&t<=1&&Math.abs(dx*d.y-dy*d.x)/L<.35&&Math.abs(dy*(p.x-u.x)-dx*(p.y-u.y))/L<=tol;});};
+  const add=(u,v)=>{for(let x=Math.floor((Math.min(u.x,v.x)-tol)/cell);x<=Math.floor((Math.max(u.x,v.x)+tol)/cell);x++)for(let y=Math.floor((Math.min(u.y,v.y)-tol)/cell);y<=Math.floor((Math.max(u.y,v.y)+tol)/cell);y++){const k=x+','+y;if(!grid.has(k))grid.set(k,[]);grid.get(k).push([u,v]);}};
+  const dir=t=>{const dx=t.pts[1].x-t.pts[0].x,dy=t.pts[1].y-t.pts[0].y,n=Math.hypot(dx,dy)||1;return [dx/n,dy/n];};
+  const width=t=>t.w||t.h*.55*t.text.length;
+  const mid=t=>{const [x,y]=dir(t),w=width(t)/2,h=t.h/2;return {x:t.pts[0].x+x*w+y*h,y:t.pts[0].y+y*w-x*h};};
+  const inText=(t,p)=>{const [x,y]=dir(t),dx=p.x-t.pts[0].x,dy=p.y-t.pts[0].y,u=dx*x+dy*y,v=dx*y-dy*x;return u>=-.2*t.h&&u<=width(t)+.2*t.h&&v>=-.3*t.h&&v<=1.2*t.h;};
+  for(const e of list.filter(e=>e.type==='TEXT').sort((a,b)=>b.text.length-a.text.length)){
+    const c=mid(e);
+    if(!texts.some(t=>{const d=mid(t);return t.text.includes(e.text)&&Math.hypot(c.x-d.x,c.y-d.y)<Math.max(t.h,e.h)*.9||t.text.includes(e.text)&&t.text!==e.text&&inText(t,c);}))texts.push(e);
+  }
+  const boxes=texts;
+  const segs=[];
+  for(const e of list){
+    if(e.type==='TEXT')continue;
+    if(boxes.some(t=>e.pts.every(p=>inText(t,p))))continue;
+    if(e.type==='POINT'||e.traced){out.push(e);continue;}
+    const p=e.closed?e.pts.concat([e.pts[0]]):e.pts;
+    for(let i=1;i<p.length;i++)segs.push([p[i-1],p[i]]);
+  }
+  segs.sort((a,b)=>Math.hypot(b[1].x-b[0].x,b[1].y-b[0].y)-Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y));
+  for(const [a,b] of segs){
+    const len=Math.hypot(b.x-a.x,b.y-a.y);if(len<tol/2)continue;
+    const n=Math.max(1,Math.ceil(len/tol)),at=i=>({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n});
+    const runs=[];let start=-1;
+    for(let i=0;i<n;i++){const free=!near(at(i+.5),{x:(b.x-a.x)/len,y:(b.y-a.y)/len});if(free&&start<0)start=i;if(!free&&start>=0){runs.push([start,i]);start=-1;}}
+    if(start>=0)runs.push([start,n]);
+    for(const [i,j] of runs){if((j-i)*len/n<tol*1.5&&(j-i)<n&&i>0&&j<n)continue;const u=at(i),v=at(j);out.push({type:'LINE',pts:[u,v]});add(u,v);}
+  }
+  return out.concat(texts);
+}
+/*DUP-END*/
+function apply(list,note){
+  const before=list.length,count=l=>l.reduce((n,e)=>n+(e.type==='TEXT'?0:Math.max(1,e.pts.length-1)),0),c0=count(list);
+  list=singleLines(list,unit<1?0.4/unit:2);
+  note+=` ডবল বাদ দিয়ে লাইন-অংশ: ${c0} → ${count(list)}।`;
+  history=[];known=0;area=null;entities=list;if(mapImage&&mapImage.getContext&&!list.some(e=>e.traced)){const g=mapImage.getContext('2d');g.globalCompositeOperation='multiply';g.drawImage(mapImage,0,0);g.drawImage(mapImage,0,0);g.globalCompositeOperation='source-over';}selected=-1;pending=[];cal=null;cpPixels=[null,null];
+  $('calStatus').textContent='বাস্তব মাপ পেতে দুটি Control Point বসিয়ে Calibrate করুন।';
+  $('convertInfo').textContent=note;$('convertInfo').className='status good';
+  fit();say(note,'good');
+}
+
+// PDF vector-path extraction. PDF.js supplies vector drawing operations;
+// scanned/raster-only pages cannot yield editable geometry through this method.
+async function convertPdfPageToCad(){
+  if(!pdfDoc){say('প্রথমে একটি PDF ফাইল লোড করুন।','warn');return;}
+  const pageNo=Math.max(1,Math.min(pdfDoc.numPages,Number($('pdfPageNo').value)||1));
+  $('pdfToCad').disabled=true;
+  $('convertInfo').textContent='PDF-এর Vector Path বিশ্লেষণ হচ্ছে…';
+  try{
+    const page=await pdfDoc.getPage(pageNo);
+    const one=page.getViewport({scale:1}),vecScale=Math.min(4,4096/Math.max(one.width,one.height));
+    const viewport=page.getViewport({scale:vecScale});
+    const opList=await page.getOperatorList();
+    const OPS=pdfjsLib.OPS;
+    const out=[];
+    let ctm=[1,0,0,1,0,0], stack=[], current=[], subStart=null;
+    const mul=(m,n)=>[
+      m[0]*n[0]+m[2]*n[1], m[1]*n[0]+m[3]*n[1],
+      m[0]*n[2]+m[2]*n[3], m[1]*n[2]+m[3]*n[3],
+      m[0]*n[4]+m[2]*n[5]+m[4], m[1]*n[4]+m[3]*n[5]+m[5]
+    ];
+    const point=(x,y)=>{
+      const px=ctm[0]*x+ctm[2]*y+ctm[4], py=ctm[1]*x+ctm[3]*y+ctm[5];
+      const v=viewport.transform;
+      return {x:v[0]*px+v[2]*py+v[4],y:v[1]*px+v[3]*py+v[5]};
+    };
+    const addPath=()=>{
+      if(current.length>=2){
+        const clean=[current[0]];
+        for(let i=1;i<current.length;i++){
+          const p=current[i],q=clean[clean.length-1];
+          if(Math.hypot(p.x-q.x,p.y-q.y)>.15)clean.push(p);
+        }
+        if(clean.length>=2)out.push({type:'LWPOLYLINE',pts:clean,closed:false});
+      }
+      current=[];subStart=null;
+    };
+    const cubic=(p0,p1,p2,p3)=>{
+      const steps=8;
+      for(let k=1;k<=steps;k++){
+        const t=k/steps,u=1-t;
+        current.push({
+          x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x,
+          y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y
+        });
+      }
+    };
+    const fns=opList.fnArray,args=opList.argsArray;
+    for(let i=0;i<fns.length;i++){
+      const fn=fns[i],a=args[i]||[];
+      if(fn===OPS.save){stack.push(ctm.slice());continue;}
+      if(fn===OPS.restore){if(stack.length)ctm=stack.pop();continue;}
+      if(fn===OPS.transform){ctm=mul(ctm,a);continue;}
+      if(fn===OPS.paintFormXObjectBegin){stack.push(ctm.slice());if(a[0])ctm=mul(ctm,a[0]);continue;}
+      if(fn===OPS.paintFormXObjectEnd){if(stack.length)ctm=stack.pop();continue;}
+      if(fn!==OPS.constructPath)continue;
+      const ops=a[0]||[],coords=a[1]||[];let k=0;
+      for(const op of ops){
+        if(op===OPS.moveTo){
+          if(current.length)addPath();
+          const p=point(coords[k++],coords[k++]);current.push(p);subStart=p;
+        }else if(op===OPS.lineTo){
+          current.push(point(coords[k++],coords[k++]));
+        }else if(op===OPS.curveTo){
+          const p0=current[current.length-1]||point(0,0);
+          const p1=point(coords[k++],coords[k++]),p2=point(coords[k++],coords[k++]),p3=point(coords[k++],coords[k++]);
+          cubic(p0,p1,p2,p3);
+        }else if(op===OPS.curveTo2){
+          const p0=current[current.length-1]||point(0,0);
+          const p1=p0,p2=point(coords[k++],coords[k++]),p3=point(coords[k++],coords[k++]);
+          cubic(p0,p1,p2,p3);
+        }else if(op===OPS.curveTo3){
+          const p0=current[current.length-1]||point(0,0);
+          const p1=point(coords[k++],coords[k++]),p3=point(coords[k++],coords[k++]),p2=p3;
+          cubic(p0,p1,p2,p3);
+        }else if(op===OPS.rectangle){
+          const x=coords[k++],y=coords[k++],w=coords[k++],h=coords[k++];
+          const p1=point(x,y),p2=point(x+w,y),p3=point(x+w,y+h),p4=point(x,y+h);
+          if(current.length)addPath();
+          current.push(p1,p2,p3,p4,p1);addPath();
+        }else if(op===OPS.closePath){
+          if(subStart&&current.length)current.push({...subStart});
+        }
+      }
+    }
+    addPath();
+    const mode=$('convMode').value;
+    const hasImage=fns.some(f=>f===OPS.paintImageXObject||f===OPS.paintInlineImageXObject||f===OPS.paintImageMaskXObject||f===OPS.paintJpegXObject);
+    const useScan=mode==='scan'||(mode==='auto'&&(!out.length||(hasImage&&out.length<50)));
+    const base=page.getViewport({scale:1});
+    const scale=useScan?Math.min(6,3200/Math.max(base.width,base.height)):vecScale;
+    const vp=page.getViewport({scale}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+    await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    let list=out;
+    if(useScan)list=(await traceCanvas(c)).list;
+    if(!list.length){$('convertInfo').textContent='কোনো লাইন পাওয়া যায়নি। অন্য পদ্ধতি বেছে আবার চেষ্টা করুন।';$('convertInfo').className='status warn';entities=[];draw();return;}
+    mapImage=c;unit=25.4/72/scale;
+    const texts=[];
+    for(const it of (await page.getTextContent()).items){
+      if(!it.str||!it.str.trim())continue;
+      const t=it.transform,n=Math.hypot(t[0],t[1])||1,at=(x,y)=>{const q=vp.convertToViewportPoint(x,y);return {x:q[0],y:q[1]};};
+      texts.push({type:'TEXT',w:(it.width||0)*scale,text:it.str.trim().replace(/[\u09E6-\u09EF]/g,d=>String(d.charCodeAt(0)-0x09E6)),h:(it.height||n)*scale,pts:[at(t[4],t[5]),at(t[4]+10*t[0]/n,t[5]+10*t[1]/n)]});
+    }
+    list=list.concat(texts);
+    apply(list,`পৃষ্ঠা ${pageNo}: ${list.length-texts.length}টি লাইন ও ${texts.length}টি লেখা তৈরি হয়েছে (${useScan?'স্ক্যান ট্রেস':'ভেক্টর'})। এখন DXF ডাউনলোড করুন।`);
+  }catch(err){
+    $('convertInfo').textContent='Conversion সমস্যা: '+err.message;
+    $('convertInfo').className='status warn';
+    say('PDF conversion ব্যর্থ: '+err.message,'warn');
+  }finally{$('pdfToCad').disabled=!pdfDoc;}
+}
+$('pdfToCad').onclick=convertPdfPageToCad;
+
+function parseDxf(text){const lines=text.replace(/\r/g,'').split('\n');let pairs=[];for(let i=0;i+1<lines.length;i+=2)pairs.push([lines[i].trim(),lines[i+1].trim()]);let arr=[];for(let i=0;i<pairs.length;i++){if(pairs[i][0]!=='0')continue;const type=pairs[i][1];if(type==='LINE'){let v={};for(let j=i+1;j<pairs.length&&pairs[j][0]!=='0';j++)v[pairs[j][0]]=pairs[j][1];if(v['10']&&v['11'])arr.push({type:'LINE',pts:[{x:+v['10'],y:+v['20']},{x:+v['11'],y:+v['21']}]});}else if(type==='POINT'){let v={};for(let j=i+1;j<pairs.length&&pairs[j][0]!=='0';j++)v[pairs[j][0]]=pairs[j][1];if(v['10'])arr.push({type:'POINT',pts:[{x:+v['10'],y:+v['20']}]});}else if(type==='POLYLINE'){let pts=[],j=i+1;for(;j<pairs.length&&!(pairs[j][0]==='0'&&pairs[j][1]!=='VERTEX');j++){if(pairs[j][0]==='0'){const v={};for(let k=j+1;k<pairs.length&&pairs[k][0]!=='0';k++)v[pairs[k][0]]=pairs[k][1];pts.push({x:+v['10'],y:+v['20']});}}if(pts.length>1)arr.push({type:'LWPOLYLINE',pts,closed:false});}else if(type==='LWPOLYLINE'){let pts=[];for(let j=i+1;j<pairs.length&&pairs[j][0]!=='0';j++){if(pairs[j][0]==='10')pts.push({x:+pairs[j][1],y:0});if(pairs[j][0]==='20'&&pts.length)pts[pts.length-1].y=+pairs[j][1];}if(pts.length>1)arr.push({type:'LWPOLYLINE',pts,closed:false});}}return arr;}
+const loadScript=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>{t.remove();no(new Error('TIFF পড়ার লাইব্রেরি নামানো যায়নি, ইন্টারনেট দেখুন'));};document.head.appendChild(t);});
+/* scale the decoded TIFF down without building a huge RGBA copy for 1-bit / gray scans */
+function tiffCanvas(d){const W=d.width,H=d.height,bits=(d.t258||[1])[0],gray=((d.t277||[1])[0])===1&&(bits===1||bits===8)&&((d.t262||[1])[0])<2;
+  const step=Math.max(1,Math.ceil(Math.max(W,H)/3200)),c=document.createElement('canvas');c.width=Math.floor(W/step);c.height=Math.floor(H/step);const g=c.getContext('2d'),img=g.createImageData(c.width,c.height),out=img.data;
+  let rgba=null;if(!gray){if(W*H>4e7)throw new Error('রঙিন TIFF-টি খুব বড়, ছোট DPI-তে স্ক্যান করুন');rgba=UTIF.toRGBA8(d);}
+  const row=Math.ceil(W*bits/8),white0=((d.t262||[1])[0])===0;
+  for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){let r=0,gg=0,b=0;for(let v=0;v<step;v++)for(let u=0;u<step;u++){const X=x*step+u,Y=y*step+v;
+      if(rgba){const i=(Y*W+X)*4;r+=rgba[i];gg+=rgba[i+1];b+=rgba[i+2];}else{let p=bits===8?d.data[Y*row+X]:((d.data[Y*row+(X>>3)]>>(7-(X&7)))&1)*255;if(white0)p=255-p;r+=p;gg+=p;b+=p;}}
+    const i=(y*c.width+x)*4,n=step*step;out[i]=r/n;out[i+1]=gg/n;out[i+2]=b/n;out[i+3]=255;}
+  g.putImageData(img,0,0);return c;}
+async function loadTiff(f){$('convertInfo').textContent='TIFF ফাইল পড়া হচ্ছে… বড় ফাইলে একটু সময় লাগবে।';
+  if(!window.pako)await loadScript('https://cdn.jsdelivr.net/npm/pako@1.0.11/dist/pako_inflate.min.js');
+  if(!window.UTIF)await loadScript('https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js');
+  const buf=await f.arrayBuffer(),pages=UTIF.decode(buf),d=pages[Math.min(pages.length,Math.max(1,+$('pdfPageNo').value||1))-1];
+  if(!d)throw new Error('TIFF-এ কোনো পৃষ্ঠা নেই');UTIF.decodeImage(buf,d);if(!d.data||!d.width)throw new Error('এই ধরনের TIFF পড়া যাচ্ছে না');
+  const small=tiffCanvas(d),r=await traceCanvas(small),res=d.t282&&d.t282[0],dpi=res?(Array.isArray(res)?res[0]/res[1]:+res)*(((d.t296||[2])[0])===3?2.54:1):0;
+  mapImage=r.canvas;mapImage.srcK=r.canvas.width/d.width;mapKind='Image';unit=dpi>=100?25.4/(dpi*mapImage.srcK):1;if(!(unit<1))unit=1;
+  apply(r.list,`TIFF থেকে ${r.list.length}টি লাইন তৈরি হয়েছে। `+(unit<1?`স্ক্যান ${Math.round(dpi)} DPI ধরে স্কেল বসেছে।`:'স্কেলের জন্য 📐 চাপুন।'));}
+
+// Excel coordinate table -> editable CAD entities + PNG export
+let excelBook=null,excelRows=[],excelHeaders=[],excelLastCreated=false;
+const excelNorm=v=>String(v??'').trim().toLowerCase().replace(/[ _-]/g,'');
+function excelFillSelect(id,headers,includeBlank=false){const el=$(id);el.innerHTML='';if(includeBlank){const o=document.createElement('option');o.value='';o.textContent='— ব্যবহার করব না —';el.appendChild(o);}headers.forEach((h,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=h;el.appendChild(o);});}
+function excelGuess(headers,terms){return headers.findIndex(h=>terms.some(t=>excelNorm(h).includes(excelNorm(t))));}
+$('excelFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{
+ if(!window.XLSX)throw new Error('Excel reader লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
+ const buf=await f.arrayBuffer();excelBook=XLSX.read(buf,{type:'array'});
+ $('excelSheet').innerHTML='';excelBook.SheetNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;$('excelSheet').appendChild(o);});
+ function loadSheet(){const ws=excelBook.Sheets[$('excelSheet').value],arr=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});if(!arr.length)throw new Error('Sheet ফাঁকা।');excelHeaders=arr[0].map((v,i)=>String(v||`Column ${i+1}`));excelRows=arr.slice(1).filter(r=>r.some(v=>v!==''&&v!=null));
+ ['excelX','excelY','excelLabel','excelOrder'].forEach(id=>excelFillSelect(id,excelHeaders,id==='excelLabel'||id==='excelOrder'));
+ const xi=excelGuess(excelHeaders,['easting','east','x','longitude','long']), yi=excelGuess(excelHeaders,['northing','north','y','latitude','lat']), li=excelGuess(excelHeaders,['dag','plot','pointno','point','label','name']), oi=excelGuess(excelHeaders,['serial','slno','order','sequence']);
+ if(xi>=0)$('excelX').value=xi;if(yi>=0)$('excelY').value=yi;if(li>=0)$('excelLabel').value=li;if(oi>=0)$('excelOrder').value=oi;
+ $('excelInfo').textContent=`${f.name}: ${excelRows.length}টি data row পাওয়া গেছে। X ও Y কলাম মিলিয়ে নিন।`;$('excelOptions').classList.remove('hide');$('excelPng').disabled=true;
+ }
+ $('excelSheet').onchange=()=>{try{loadSheet();}catch(err){$('excelInfo').textContent=err.message;}};loadSheet();
+ }catch(err){$('excelInfo').textContent='Excel পড়তে সমস্যা: '+err.message;$('excelOptions').classList.add('hide');}};
+$('excelCreate').onclick=()=>{try{
+ const xi=+$('excelX').value,yi=+$('excelY').value,li=$('excelLabel').value,oi=$('excelOrder').value;
+ if(!Number.isInteger(xi)||!Number.isInteger(yi)||xi===yi)throw new Error('সঠিক আলাদা X এবং Y কলাম নির্বাচন করুন।');
+ let rows=excelRows.map((r,i)=>({rawX:r[xi],rawY:r[yi],x:Number(String(r[xi]).replace(/,/g,'')),y:Number(String(r[yi]).replace(/,/g,'')),label:li===''?'':String(r[+li]??''),order:oi===''?i:Number(r[+oi]),src:i})).filter(r=>String(r.rawX??'').trim()!==''&&String(r.rawY??'').trim()!==''&&Number.isFinite(r.x)&&Number.isFinite(r.y));
+ if(rows.length<2)throw new Error('কমপক্ষে ২টি সঠিক X/Y coordinate প্রয়োজন।');if(oi!=='')rows.sort((a,b)=>a.order-b.order);
+ const minx=Math.min(...rows.map(r=>r.x)),maxx=Math.max(...rows.map(r=>r.x)),miny=Math.min(...rows.map(r=>r.y)),maxy=Math.max(...rows.map(r=>r.y));
+ const pad=70,scale=Math.min((canvas.width-2*pad)/(maxx-minx||1),(canvas.height-2*pad)/(maxy-miny||1));
+ const pts=rows.map(r=>({x:pad+(r.x-minx)*scale,y:canvas.height-pad-(r.y-miny)*scale}));
+ snapshot();entities=[];selected=-1;mapImage=null;mapKind='Excel Coordinates';cal=null;known=0;unit=1;
+ entities.push({type:$('excelClose').checked&&pts.length>2?'POLYLINE':'LINE',pts:$('excelClose').checked&&pts.length>2?[...pts, {...pts[0]}]:pts});
+ rows.forEach((r,i)=>{entities.push({type:'POINT',pts:[pts[i]]});if(r.label)entities.push({type:'TEXT',text:r.label,h:Math.max(10,Math.min(22,canvas.width/80)),w:Math.max(10,r.label.length*8),pts:[{x:pts[i].x+5,y:pts[i].y-5},{x:pts[i].x+15,y:pts[i].y-5}]});});
+ view={scale:1,x:0,y:0};draw();$('excelPng').disabled=false;$('excelInfo').textContent=`সফল: ${rows.length}টি coordinate থেকে Drawing তৈরি হয়েছে। X range ${minx}–${maxx}, Y range ${miny}–${maxy}।`;say('Excel coordinate থেকে editable Drawing তৈরি হয়েছে। PNG ডাউনলোড করতে “ছবি (PNG) ডাউনলোড” চাপুন।','good');excelLastCreated=true;
+ }catch(err){$('excelInfo').textContent='তৈরি করা যায়নি: '+err.message;}};
+$('excelPng').onclick=()=>{if(!excelLastCreated)return;draw();canvas.toBlob(blob=>{if(!blob){say('PNG তৈরি করা যায়নি।','warn');return;}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='AMGO_Excel_Drawing.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);},'image/png');};
+
+$('source').onchange=async e=>{const f=e.target.files[0];if(!f)return;original=f;openId=null;$('fName').value='';unit=1;entities=[];selected=-1;cal=null;cpPixels=[null,null];$('fileMeta').textContent=`${f.name} · ${(f.size/1048576).toFixed(2)} MB`;$('downloadOriginal').disabled=false;const ext=f.type==='application/pdf'?'pdf':f.name.split('.').pop().toLowerCase();$('pdfToCad').disabled=(ext!=='pdf');$('convertInfo').textContent='PDF conversion-এর জন্য PDF ফাইল নির্বাচন করুন।';try{if(ext==='tif'||ext==='tiff'||f.type==='image/tiff'){await loadTiff(f);}else if(['jpg','jpeg','png','webp'].includes(ext)){const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{mapImage=im;mapKind='Image';fit();URL.revokeObjectURL(url);traceCanvas(im).then(r=>{mapImage=r.canvas;apply(r.list,`ছবি থেকে ${r.list.length}টি লাইন তৈরি হয়েছে।`);});};im.onerror=()=>say('ছবিটি পড়া যায়নি।','warn');im.src=url;}else if(ext==='pdf'){await loadPdf(f);await convertPdfPageToCad();}else if(ext==='dxf'){const txt=await f.text();const got=parseDxf(txt);snapshot();entities=got;mapImage=null;mapKind='DXF';if(got.length){let xs=got.flatMap(e=>e.pts.map(p=>p.x)),ys=got.flatMap(e=>e.pts.map(p=>p.y)),minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);const s=Math.min(canvas.width/(maxx-minx||1),canvas.height/(maxy-miny||1))*.8;entities=entities.map(e=>({...e,pts:e.pts.map(p=>({x:(p.x-minx)*s,y:(maxy-p.y)*s}))}));}cal=null;fit();say(`${got.length}টি supported DXF entity লোড হয়েছে। Unsupported entity বাদ থাকতে পারে।`,'good');}else{say('এই ফাইলটি মূল ফাইল হিসেবে ডাউনলোড করা যাবে, কিন্তু preview সমর্থিত নয়।','warn');}}catch(err){say('ফাইল লোডে সমস্যা: '+err.message,'warn');}};
+fit();
+})();
 </script></body></html>
